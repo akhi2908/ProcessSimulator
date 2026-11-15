@@ -1,0 +1,38 @@
+# AmmoniaSim v0.1 plan and status
+
+Milestones are ticked only when their tests pass. Commit hashes are added when the work is committed.
+
+- [x] 0. Scaffold: repo, venv, pyproject, docs, ADRs 0001-0006. `pytest` and `ammsim --help` run.
+- [x] 1. Thermo and converter match AS08 Table 1 (bed temperatures within 3 K, outlet NH3 within 0.005);
+      no cell beyond equilibrium. `test_thermo.py`, `test_steady_state.py`
+- [x] 2. Closed loop: 24 h holds every setpoint; N, H, C and Ar atom balances close to 0.1 %.
+      `test_closed_loop.py`, `test_balances.py`
+- [x] 3. Dynamics: sustained limit cycle at reduced activity, stable at design. `test_limit_cycle.py` (slow)
+- [x] 4. Historian: deterministic per seed; reads capped at now(); ~15x compression. `test_determinism.py`,
+      `test_historian_client.py`, `test_compression.py`
+- [x] 5. Faults move their evidence tags in the expected direction. `test_faults.py`
+- [x] 6. Description: every tag documented; physics template verbatim. `test_describe.py`
+- [x] 7. Viewer renders against a store. `test_viewer.py`; manual check: replay at 600x and watch trends update
+- [x] 8. 30-day generate under 10 min (measured 4.4 min). `test_runtime.py` (slow)
+- [ ] Blind review of a 30-day run by an ammonia engineer before any dataset is shared.
+
+## Changes from the approved plan
+- **No chiller; separator on cooling water.** The AS08 flowsheet cools with water only (separator ~40 degC).
+  The "chiller capacity loss" fault became **cooling-water fouling of H-583**.
+- **Purge fault dropped.** In AS08 the purge is ~4 kmol/h and inerts leave mainly dissolved in the liquid
+  NH3, so a purge meter error barely shows. Replaced by **oxygenate slip in the makeup gas** (temporary
+  bed-1 poisoning) and a **makeup H2/N2 upset**. A **separator level transmitter bias** fault was added.
+- **Loop H2/N2 ratio controller AIC-502 added.** H2 and N2 are consumed at exactly 3:1, so without it the loop
+  ratio drifts and the converter extinguishes within hours.
+- **No pressure controller or anti-surge loop.** Following AS08 mode I, pressure floats with the conversion
+  balance and compressor speed is an operator setpoint.
+- **Converter outlet is 26 % NH3, not 15-20 %.** AS08 recycles 13.6 % NH3 from a 40 degC separator.
+- **numba added** for the converter kernel and the compression loop (30 days: ~4 min instead of ~30 min).
+- **Kinetic activity factor calibrated** (150 instead of 4.75); see docs/references.md.
+- Fast suite takes ~80 s rather than the targeted ~60 s, mostly the five fault runs.
+
+## Later
+- MCP server over `Historian`; REST/streaming if a multi-user service is needed.
+- True live mode (simulate in real time and accept operator inputs).
+- Front end (reformer, shift, CO2 removal, methanator) and urea units.
+- More fault types: catalyst ageing, preheater fouling, compressor faults, analyzer faults.

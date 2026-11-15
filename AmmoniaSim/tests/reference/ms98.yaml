@@ -1,0 +1,9 @@
+# Limit-cycle behaviour of the three-bed quench converter with feed-effluent preheating.
+# Source: Morud & Skogestad (1998), AIChE J. 44(4), 888-895: the industrial reactor oscillated between about
+# 300 and 500 degC with a period of about 6 min (simulated: about 7 min) when operating conditions moved toward
+# lower reaction rates. Acceptance: a sustained oscillation of at least 50 K peak to peak with a period of
+# 2-12 min when activity is reduced to one third, and a steady outlet at design activity.
+reduced_activity_fraction: 0.333
+min_peak_to_peak_K: 50.0
+period_min: [2.0, 12.0]
+stable_std_K: 0.5
