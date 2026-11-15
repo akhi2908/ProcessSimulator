@@ -1,17 +1,28 @@
 # Architecture
 
 ## Layers
-```
-scenario.yaml ──► scenario.run ──► Plant.step (every 10 s scan)
-                                    ├─ instruments.InstrumentBank.measure   true values -> measured tags
-                                    ├─ control.PI / control.Valve           controllers act on measured PVs
-                                    └─ loop.Loop.step                       process model
-                                         └─ converter.step (numba)          3-bed quench converter
-               measured array [scans x tags] + answer key
-                    │
-historian.apply_artifacts (stuck, spikes, outages) ─► historian.compress (swinging door) ─► parquet files
-                                                                                │
-                                              historian.replay ─► live.sqlite (WAL) ─► Historian client ─► agents, app/viewer.py
+```mermaid
+flowchart LR
+    SC[scenario.yaml] --> RUN[scenario.run]
+    subgraph PLANT["Plant.step, every 10 s scan"]
+        INST[instruments.InstrumentBank<br/>true values to measured tags] --> CTL[control.PI and Valve<br/>act on measured PVs]
+        CTL --> LOOP[loop.Loop.step<br/>process model]
+        LOOP --> CONV[converter.step<br/>numba, 3-bed quench converter]
+        LOOP --> INST
+    end
+    RUN --> PLANT
+    PLANT --> MEAS[measured array<br/>scans x tags]
+    RUN --> KEY[(key/answer_key.json)]
+    MEAS --> ART[historian.apply_artifacts<br/>stuck, spikes, outages]
+    ART --> CMP[historian.compress<br/>swinging door]
+    CMP --> PQ[(historian.parquet<br/>historian_60s.parquet)]
+    PQ --> REP[historian.replay]
+    REP --> DB[(live.sqlite, WAL)]
+    DB --> HC[Historian client<br/>read-only, capped at now]
+    HC --> AG[agents]
+    HC --> VW[app/viewer.py]
+    DESC[describe.build] --> PD[PROCESS_DESCRIPTION.md]
+    TPL[templates/process_physics.md] --> DESC
 ```
 
 | Module | Responsibility |

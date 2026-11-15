@@ -1,19 +1,19 @@
 # AmmoniaSim v0.1 plan and status
 
-Milestones are ticked only when their tests pass. Commit hashes are added when the work is committed.
+Milestones are ticked only when their tests pass, with the commit that delivered them.
 
-- [x] 0. Scaffold: repo, venv, pyproject, docs, ADRs 0001-0006. `pytest` and `ammsim --help` run.
-- [x] 1. Thermo and converter match AS08 Table 1 (bed temperatures within 3 K, outlet NH3 within 0.005);
+- [x] 0. Scaffold: repo, venv, pyproject, docs, ADRs 0001-0006. `pytest` and `ammsim --help` run. (3cefca9)
+- [x] 1. Thermo and converter match AS08 Table 1 (bed temperatures within 3 K, outlet NH3 within 0.005); (3cefca9)
       no cell beyond equilibrium. `test_thermo.py`, `test_steady_state.py`
-- [x] 2. Closed loop: 24 h holds every setpoint; N, H, C and Ar atom balances close to 0.1 %.
+- [x] 2. Closed loop: 24 h holds every setpoint; N, H, C and Ar atom balances close to 0.1 %. (3cefca9)
       `test_closed_loop.py`, `test_balances.py`
-- [x] 3. Dynamics: sustained limit cycle at reduced activity, stable at design. `test_limit_cycle.py` (slow)
-- [x] 4. Historian: deterministic per seed; reads capped at now(); ~15x compression. `test_determinism.py`,
+- [x] 3. Dynamics: sustained limit cycle at reduced activity, stable at design. `test_limit_cycle.py` (slow) (3cefca9)
+- [x] 4. Historian: deterministic per seed; reads capped at now(); ~15x compression. `test_determinism.py`, (3cefca9)
       `test_historian_client.py`, `test_compression.py`
-- [x] 5. Faults move their evidence tags in the expected direction. `test_faults.py`
-- [x] 6. Description: every tag documented; physics template verbatim. `test_describe.py`
-- [x] 7. Viewer renders against a store. `test_viewer.py`; manual check: replay at 600x and watch trends update
-- [x] 8. 30-day generate under 10 min (measured 4.4 min). `test_runtime.py` (slow)
+- [x] 5. Faults move their evidence tags in the expected direction. `test_faults.py` (3cefca9)
+- [x] 6. Description: every tag documented; physics template verbatim. `test_describe.py` (3cefca9)
+- [x] 7. Viewer renders against a store. `test_viewer.py`; manual check: replay at 600x and watch trends update (3cefca9)
+- [x] 8. 30-day generate under 10 min (measured 4.4 min). `test_runtime.py` (slow) (3cefca9)
 - [ ] Blind review of a 30-day run by an ammonia engineer before any dataset is shared.
 
 ## Changes from the approved plan
