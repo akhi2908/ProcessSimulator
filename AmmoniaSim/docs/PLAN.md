@@ -15,10 +15,10 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 - [x] 7. Viewer renders against a store. `test_viewer.py`; manual check: replay at 600x and watch trends update (3cefca9)
 - [x] 8. 30-day generate under 10 min (measured 4.4 min). `test_runtime.py` (slow) (3cefca9)
 - [x] 9. Viewer tabs: DCS overview showing every tag (PV/SP/OP/MODE faceplates, bad quality and MAN highlighted)
-      and a Physics tab rendering the generated process description. `test_dcs.py`, `test_viewer.py` (uncommitted)
+      and a Physics tab rendering the generated process description. `test_dcs.py`, `test_viewer.py` (bc8997c)
 - [x] 10. P&ID tab: equipment, process lines, control valves and every tag as an ISA bubble at its measurement
       point with live values. Views switch with a selector so only one renders per refresh. `test_pid.py`,
-      `test_viewer.py` (uncommitted)
+      `test_viewer.py` (bc8997c)
 - [ ] Blind review of a 30-day run by an ammonia engineer before any dataset is shared.
 
 ## Changes from the approved plan
