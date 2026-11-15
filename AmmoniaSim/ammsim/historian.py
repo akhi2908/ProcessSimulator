@@ -227,10 +227,11 @@ class Historian:
         now = self._meta("now")
         s = _ms(start) if start is not None else 0
         e = min(_ms(end), now) if end is not None else now
-        df = pd.read_sql("SELECT p.tag, p.ts, p.value FROM points p JOIN tags t ON p.tag=t.tag "
-                         "WHERE t.role IN ('SP','MODE') AND p.quality=0 AND p.ts<=? ORDER BY p.tag, p.ts",
-                         self.con, params=(e,))
+        status = [r[0] for r in self.con.execute("SELECT tag FROM tags WHERE role IN ('SP','MODE')")]
+        marks = ",".join("?" * len(status))
+        df = pd.read_sql(f"SELECT tag, ts, value FROM points WHERE tag IN ({marks}) AND ts<=? AND quality=0 "
+                         "ORDER BY tag, ts", self.con, params=(*status, e))   # uses the (tag, ts) index
         df["previous"] = df.groupby("tag").value.shift()
-        df = df[df.previous.notna() & (df.ts >= s)]
+        df = df[df.previous.notna() & (df.value != df.previous) & (df.ts >= s)]   # skip re-stored, unchanged points
         df["timestamp"] = pd.to_datetime(df.pop("ts"), unit="ms", utc=True)
         return df[["timestamp", "tag", "previous", "value"]].sort_values("timestamp").reset_index(drop=True)

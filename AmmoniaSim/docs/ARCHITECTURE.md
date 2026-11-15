@@ -20,9 +20,12 @@ flowchart LR
     REP --> DB[(live.sqlite, WAL)]
     DB --> HC[Historian client<br/>read-only, capped at now]
     HC --> AG[agents]
-    HC --> VW[app/viewer.py]
+    HC --> VW[app/viewer.py<br/>views: P&ID, DCS, Trends, Physics]
+    PIDV[app/pid.py<br/>P&ID view, SVG] --> VW
+    DCSV[app/dcs.py<br/>DCS overview, all tags] --> VW
     DESC[describe.build] --> PD[PROCESS_DESCRIPTION.md]
     TPL[templates/process_physics.md] --> DESC
+    DESC -->|Physics tab| VW
 ```
 
 | Module | Responsibility |
@@ -39,7 +42,9 @@ flowchart LR
 | `historian.py` | Artifacts, compression, grid, tags table, SQLite replay writer, read-only `Historian` client. |
 | `describe.py` | PROCESS_DESCRIPTION.md = fixed `templates/process_physics.md` + generated tables. |
 | `cli.py` | `ammsim generate | replay | describe`. |
-| `app/viewer.py` | Streamlit live viewer; reads only through `Historian`. |
+| `app/viewer.py` | Streamlit live viewer with four views chosen by a selector (only the chosen one runs on each refresh): P&ID, DCS overview, trends, physics (the generated process description). Reads only through `Historian`. |
+| `app/pid.py` | P&ID-style SVG: equipment symbols, process lines, ISA instrument bubbles at their measurement points with live values; `placed_tags()` lists what is shown. Embedded as an image because `st.html` strips inline SVG. |
+| `app/dcs.py` | DCS overview layout and HTML rendering: every tag grouped by process area in flow order; `layout_tags()` lists what is shown. |
 
 ## Interfaces
 - `Loop.step(u: Inputs, dt) -> dict`. Keys are documented in `loop.py`. Stateful: catalyst temperatures, loop gas

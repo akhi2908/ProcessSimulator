@@ -28,6 +28,8 @@ def test_events_and_resample(short_db):
     ev = h.events()
     row = ev[ev.tag == "TIC-302.SP"]
     assert len(row) == 1 and row.value.iloc[0] == pytest.approx(423.0)
+    # the NODE-B outage re-stores status tags when it ends; those are not operator entries
+    assert (ev.value != ev.previous).all() and len(ev) == 1
     r = h.query("PI-501", resample="10min")
     assert len(r) > 30 and r.value.notna().mean() > 0.9
 
