@@ -19,8 +19,8 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 - [x] 10. P&ID tab: equipment, process lines, control valves and every tag as an ISA bubble at its measurement
       point with live values. Views switch with a selector so only one renders per refresh. `test_pid.py`,
       `test_viewer.py` (bc8997c)
-- [ ] 11. Data exploration notebook `notebooks/explore.ipynb` (after HistorianRCA's starter): runs end to end on
-      the demo run; never reads `key/`. `test_notebook.py`; manual check: `jupyter nbconvert --execute`
+- [x] 11. Data exploration notebook `notebooks/explore.ipynb` (after HistorianRCA's starter): runs end to end on
+      the demo run; never reads `key/`. `test_notebook.py`; manual check: `jupyter nbconvert --execute` (e439951)
 - [ ] 12. Shared core: unit-agnostic code moved to `plantsim` (../PlantSimCore); AmmoniaSim is a `Unit`.
       Outputs byte-identical to before (run data, answer key, description, DCS and P&ID renders); golden
       snapshot unchanged; full suite incl. slow passes. Generic tests (control, instruments, compression,
