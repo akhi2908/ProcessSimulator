@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- CI (GitHub Actions): fast and slow suites, installing the core from the pinned tag.
 - Core pin bumped to `plantsim` v0.1.1 (fixes `ammsim replay` failing with "disk I/O error" over a store a
   viewer still holds open).
 - Demo scenario: cooler fouling magnitude 0.5 -> 0.15 of H-583 UA. At 0.5 the loop ran away to the 300 barg

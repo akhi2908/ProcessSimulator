@@ -48,6 +48,8 @@ YAML with `days`, `seed`, `faults` (types in `ammsim/scenario.py: FAULTS`), `act
 .venv/bin/pytest -m slow    # limit cycle and 30-day runtime (~6 min); run before ticking a milestone
 .venv/bin/pytest --update-golden tests/test_determinism.py   # after an intentional physics change
 ```
+GitHub Actions (`.github/workflows/ci.yml`) installs from the pinned core tag and runs the fast and slow suites on
+every push to main and pull request. PlantSimCore's CI also runs them against each core change.
 
 ## Docs
 `docs/ARCHITECTURE.md`, `docs/PLAN.md` (milestones and status), `docs/references.md` (sources for every value),

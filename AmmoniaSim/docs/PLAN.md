@@ -30,6 +30,8 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 - [x] 13. Coupling export: `Plant.streams()` written to `key/site_streams.parquet` once per minute for UreaSim;
       not in the live store; outputs otherwise byte-identical. `test_streams.py`. The demo's makeup cut
       (days 14.5-15.2) is the upstream event for the urea demo, so no separate site scenario was added. (e439951)
+- [ ] 14. CI: GitHub Actions installs from the pinned core tag and runs the fast and slow suites. Check: first
+      run green on GitHub.
 - [x] Blind review of a 30-day run by an ammonia engineer before any dataset is shared. **Waived 2026-12-01,
       not performed** (no reviewer available). Datasets have not had an expert realism check. The one known issue (loop
       pressure pinned at the 300 barg limit during the demo's cooler fouling) was fixed by lowering the demo's
