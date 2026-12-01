@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Demo scenario: cooler fouling magnitude 0.5 -> 0.15 of H-583 UA. At 0.5 the loop ran away to the 300 barg
+  transmitter limit (separator 75 degC); at 0.15 PI-201 peaks at ~232 barg (normal 199-222) and the separator at
+  ~49 degC, still clearly detectable. Slow suite now checks the demo keeps every measured tag off its range limits.
 - Core pinned to `plantsim` v0.1.0 from GitHub (PlantSimCore ADR 0005): a fresh clone installs without
   `../PlantSimCore`.
 - Shared core: tags, control, instruments, disturbances, scenario run loop, historian, CLI, description
