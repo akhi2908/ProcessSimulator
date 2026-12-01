@@ -1,0 +1,34 @@
+# PlantSimCore (`plantsim`)
+
+Shared core for the plant historian simulators (AmmoniaSim, UreaSim, ...). A unit simulator supplies its
+physics, plant wiring, tag list, fault types and HMI layouts; the core supplies everything else:
+
+| Module | What it does |
+|---|---|
+| `plantsim.unit` | `Unit`: the one interface a simulator implements (tags, faults, scan, plant factory, description). |
+| `plantsim.tags` | `Tag` and `loop_tags()` (PV, SP, OP, MODE for a controller). |
+| `plantsim.control` | PI controller (velocity form, MAN/AUTO, clamped, bumpless) and valve positioner with stiction. |
+| `plantsim.instruments` | Instrument classes (lag, coloured noise, quantization, drift, analyser and lab sampling) and `InstrumentBank`. |
+| `plantsim.disturbances` | `OU` (Ornstein-Uhlenbeck) disturbance. |
+| `plantsim.scenario` | YAML scenarios, fault shapes, `run(unit, scenario)`, answer key. |
+| `plantsim.historian` | Artifacts (outages, stuck, spikes), swinging-door compression, 1-minute grid, SQLite WAL replay, read-only `Historian` client capped at `now()`. |
+| `plantsim.describe` | `build(...)`: PROCESS_DESCRIPTION.md from a fixed physics template plus generated tables. |
+| `plantsim.cli` | `make_cli(unit)`: `generate`, `replay`, `describe`. |
+| `plantsim.app` | Streamlit viewer (`viewer.main`), DCS overview rendering (`dcs`), P&ID primitives (`pid`). |
+
+## Setup
+```
+python3 -m venv .venv
+.venv/bin/pip install -e ".[test]"
+```
+Each unit installs the core editable into its own venv: `pip install -e ../PlantSimCore`.
+
+## Tests
+```
+.venv/bin/pytest              # core suite on a toy one-tank unit (~10 s)
+scripts/test_units.sh         # every sibling unit's fast suite against this working copy; run before any core commit
+scripts/test_units.sh -m slow # their slow suites
+```
+
+## Writing a unit
+See `tests/toyunit.py` for the smallest complete example, and `docs/ARCHITECTURE.md` for the contract.

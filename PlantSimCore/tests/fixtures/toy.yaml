@@ -1,0 +1,14 @@
+# Six-hour toy scenario with one action, one fault and every artifact type.
+name: toy
+start: 2025-06-01T00:00:00Z
+days: 0.25
+seed: 3
+actions:
+  - {day: 0.10, tag: LIC-1.SP, value: 55, note: test setpoint change}
+faults:
+  - {type: inflow_step, start_day: 0.15, end_day: 0.2, ramp_hours: 0.5}
+outages:
+  - {node: NODE-B, day: 0.05, minutes: 20}
+stuck:
+  - {tag: TI-1, day: 0.12, minutes: 60}
+spikes_per_day: 8

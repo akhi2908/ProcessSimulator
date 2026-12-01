@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+- Extracted from AmmoniaSim v0.1 (9417e2d): tags, control, instruments, disturbances, scenario run loop, answer
+  key, historian (artifacts, compression, grid, replay, client), description builder, CLI, Streamlit viewer, DCS
+  rendering, P&ID primitives. AmmoniaSim outputs are byte-identical before and after.
+- `Unit` interface; `InstrumentBank`, historian functions and the run loop take the unit's tag list.
+- New `lab` instrument class (6-hourly grab sample, reporting delay per tag); lab tags get no spikes.
+- The description lists only the instrument classes the unit uses.
+- `plantsim.streams`: one-way coupling between units through true values in `key/site_streams.parquet`;
+  `run(..., streams=rows)` collects one row per minute from `plant.streams()`.
+- Toy one-tank unit and the core test suite; `scripts/test_units.sh`.
