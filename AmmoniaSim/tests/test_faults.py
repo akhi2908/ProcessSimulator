@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ammsim.scenario import Scenario, run
+from ammsim.unit import UNIT
+from plantsim.scenario import Scenario, run
 from ammsim.tags import NAMES
 
 # fault type -> list of (tag, expected sign of change, minimum absolute change)
@@ -20,7 +21,7 @@ EXPECT = {
 def _run(ftype):
     sc = Scenario(name=ftype, start=pd.Timestamp("2025-06-01", tz="UTC"), days=1.0, seed=11,
                   faults=[dict(type=ftype, start_day=0.25, end_day=1.5, ramp_hours=2)])
-    times, meas, key = run(sc)
+    times, meas, key = run(UNIT, sc)
     n6 = int(6 * 3600 / 10)
     return meas[:n6], meas[-n6:], meas[n6:], key
 

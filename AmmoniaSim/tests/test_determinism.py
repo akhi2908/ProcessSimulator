@@ -6,7 +6,8 @@ import pandas as pd
 
 from ammsim import params as P
 from ammsim.plant import Plant
-from ammsim.scenario import Scenario, run
+from ammsim.unit import UNIT
+from plantsim.scenario import Scenario, run
 from conftest import REF
 
 GOLDEN = REF / "golden_6h.json"
@@ -19,9 +20,9 @@ def _digest(meas):
 
 def test_same_seed_same_data():
     sc = Scenario(name="d", start=pd.Timestamp("2025-06-01", tz="UTC"), days=0.1, seed=9)
-    assert _digest(run(sc)[1]) == _digest(run(sc)[1])
+    assert _digest(run(UNIT, sc)[1]) == _digest(run(UNIT, sc)[1])
     sc2 = Scenario(name="d", start=pd.Timestamp("2025-06-01", tz="UTC"), days=0.1, seed=10)
-    assert _digest(run(sc)[1]) != _digest(run(sc2)[1])
+    assert _digest(run(UNIT, sc)[1]) != _digest(run(UNIT, sc2)[1])
 
 
 def test_golden_snapshot(update_golden):

@@ -19,6 +19,15 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 - [x] 10. P&ID tab: equipment, process lines, control valves and every tag as an ISA bubble at its measurement
       point with live values. Views switch with a selector so only one renders per refresh. `test_pid.py`,
       `test_viewer.py` (bc8997c)
+- [ ] 11. Data exploration notebook `notebooks/explore.ipynb` (after HistorianRCA's starter): runs end to end on
+      the demo run; never reads `key/`. `test_notebook.py`; manual check: `jupyter nbconvert --execute`
+- [ ] 12. Shared core: unit-agnostic code moved to `plantsim` (../PlantSimCore); AmmoniaSim is a `Unit`.
+      Outputs byte-identical to before (run data, answer key, description, DCS and P&ID renders); golden
+      snapshot unchanged; full suite incl. slow passes. Generic tests (control, instruments, compression,
+      historian client on a toy unit) now live in the core.
+- [ ] 13. Coupling export: `Plant.streams()` written to `key/site_streams.parquet` once per minute for UreaSim;
+      not in the live store; outputs otherwise byte-identical. `test_streams.py`. The demo's makeup cut
+      (days 14.5-15.2) is the upstream event for the urea demo, so no separate site scenario was added.
 - [ ] Blind review of a 30-day run by an ammonia engineer before any dataset is shared.
 
 ## Changes from the approved plan
@@ -39,5 +48,5 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 ## Later
 - MCP server over `Historian`; REST/streaming if a multi-user service is needed.
 - True live mode (simulate in real time and accept operator inputs).
-- Front end (reformer, shift, CO2 removal, methanator) and urea units.
+- Front end (reformer, shift, CO2 removal, methanator). Urea: UreaSim (../UreaSim), coupled one way to this unit.
 - More fault types: catalyst ageing, preheater fouling, compressor faults, analyzer faults.

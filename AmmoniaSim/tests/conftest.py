@@ -32,7 +32,7 @@ def short_run(tmp_path_factory):
 
 @pytest.fixture(scope="session")
 def short_db(short_run):
-    from ammsim.historian import replay
+    from plantsim.historian import replay
     db = short_run / "live.sqlite"
     replay(short_run, db, speed=0, log=lambda *_: None)
     return db
