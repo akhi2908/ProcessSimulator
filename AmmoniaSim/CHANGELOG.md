@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Core pinned to `plantsim` v0.1.0 from GitHub (PlantSimCore ADR 0005): a fresh clone installs without
+  `../PlantSimCore`.
 - Shared core: tags, control, instruments, disturbances, scenario run loop, historian, CLI, description
   builder, viewer and HMI primitives moved to `plantsim` (../PlantSimCore). `ammsim.unit.UNIT` describes this
   unit; fault mapping moved to `Plant.apply_faults`. No change in outputs.

@@ -6,9 +6,12 @@ analysis and other process agents. Inspired by the HistorianRCA benchmark. Not m
 ## Setup
 ```
 python3 -m venv .venv
-.venv/bin/pip install -e ../PlantSimCore -e ".[test]"
+.venv/bin/pip install -e ".[test]"
 ```
-The shared core `plantsim` (control, instruments, historian, CLI, viewer) lives in `../PlantSimCore`.
+This installs the shared core `plantsim` (control, instruments, historian, CLI, viewer) from
+[PlantSimCore](https://github.com/akhi2908/PlantSimCore) at the tag pinned in `pyproject.toml`. When changing the
+core as well, check it out next to this repo and run `.venv/bin/pip install -e ../PlantSimCore` afterwards; that
+editable copy replaces the pinned one until you reinstall.
 
 ## Use
 ```

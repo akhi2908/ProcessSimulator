@@ -3,7 +3,7 @@ name = "ammsim"
 version = "0.1.0"
 description = "Ammonia synthesis loop simulator that produces realistic plant historian data"
 requires-python = ">=3.12"
-dependencies = ["plantsim>=0.1,<0.2", "numpy", "numba", "pandas", "pyarrow", "pyyaml", "streamlit"]
+dependencies = ["plantsim @ git+https://github.com/akhi2908/PlantSimCore.git@v0.1.0", "numpy", "numba", "pandas", "pyarrow", "pyyaml", "streamlit"]
 
 [project.optional-dependencies]
 test = ["pytest"]
