@@ -22,8 +22,8 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 - [x] C1. Tag `v0.1.0`; units pin it (ADR 0005). Check: a fresh clone of AmmoniaSim installs without the
       sibling folder and its fast suite passes. (6f5f719 = v0.1.0; AmmoniaSim 9cd2dc4: fresh clone + new venv
       installed plantsim from the tag, 42 passed)
-- [ ] C2. CI: core suite, and `test_units.sh` (fast and slow) with AmmoniaSim checked out beside the core. Check:
-      first runs green on GitHub.
+- [x] C2. CI: core suite, and `test_units.sh` (fast and slow) with AmmoniaSim checked out beside the core. Check:
+      first runs green on GitHub. (f411382; Actions run 46742108369: core 32 s, units 2 m 9 s)
 
 ## Later
 - A merged site historian (several units in one store).
