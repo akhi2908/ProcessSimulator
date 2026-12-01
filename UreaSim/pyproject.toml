@@ -1,0 +1,22 @@
+[project]
+name = "ureasim"
+version = "0.0.1"
+description = "Urea plant simulator (CO2 stripping) that produces realistic plant historian data, downstream of AmmoniaSim"
+requires-python = ">=3.12"
+dependencies = ["plantsim @ git+https://github.com/akhi2908/PlantSimCore.git@v0.2.0", "numpy", "pandas", "pyarrow",
+                "pyyaml", "streamlit"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ureasim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running physics and performance tests (run with -m slow)"]
+addopts = "-m 'not slow'"

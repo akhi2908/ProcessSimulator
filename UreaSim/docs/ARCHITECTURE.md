@@ -1,0 +1,31 @@
+# Architecture (planned)
+
+UreaSim is a unit on the shared core `plantsim` (PlantSimCore), like AmmoniaSim. The core supplies tags, control,
+instruments, disturbances, the scenario run loop and answer key, the historian, CLI, description builder and
+viewer. This repo holds the urea-specific parts: physics, plant wiring, tag list, fault types and HMI layouts.
+Nothing below the scaffold exists yet; each box is delivered by a milestone in docs/PLAN.md.
+
+## Layers
+```mermaid
+flowchart LR
+    AMM[(AmmoniaSim run<br/>key/site_streams.parquet<br/>true NH3 product, makeup H2)] -->|scenario upstream:| RUN
+    SC[scenario.yaml] --> RUN[core: scenario.run<br/>with ureasim.unit.UNIT]
+    subgraph PLANT["Plant.step, every scan"]
+        FEED[feeds: NH3 from storage,<br/>CO2 from makeup-H2 proxy] --> HP
+        HP[HP loop: reactor, HP stripper,<br/>carbamate condenser, scrubber] --> LP[LP recirculation]
+        LP --> EVAP[vacuum evaporation<br/>to urea melt]
+        LP -->|carbamate| HP
+        INST[core: instruments<br/>incl. lab samples] --> CTL[core: control]
+        CTL --> FEED & HP & LP & EVAP
+    end
+    RUN --> PLANT
+    RUN --> KEY[(key/answer_key.json<br/>incl. upstream record)]
+    PLANT --> MEAS[measured array] --> HIST[core: historian] --> PQ[(historian.parquet)]
+    PQ --> REP[core: replay] --> DB[(live.sqlite)] --> VW[core: app.viewer<br/>with urea P&ID and DCS layouts]
+```
+
+## Interfaces (from PlantSimCore v0.2.0)
+- `UNIT` (`plantsim.unit.Unit`): name `ureasim`, tags, faults, dt, `make_plant`, `describe`.
+- `make_plant(seed, start_hour_local, streams=df)`: `df` is the upstream AmmoniaSim run's streams, one row per
+  minute (`makeup_t_h`, `makeup_h2_kmol_h`, `makeup_n2_kmol_h`, `nh3_product_t_h`), true values.
+- Run folder and answer-key isolation as in AmmoniaSim; the answer key also records the upstream run.
