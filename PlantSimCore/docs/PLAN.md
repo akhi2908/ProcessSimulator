@@ -19,8 +19,9 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       (cf62591; AmmoniaSim e439951)
 
 ## Part C: releases
-- [ ] C1. Tag `v0.1.0`; units pin it (ADR 0005). Check: a fresh clone of AmmoniaSim installs without the
-      sibling folder and its fast suite passes.
+- [x] C1. Tag `v0.1.0`; units pin it (ADR 0005). Check: a fresh clone of AmmoniaSim installs without the
+      sibling folder and its fast suite passes. (6f5f719 = v0.1.0; AmmoniaSim 9cd2dc4: fresh clone + new venv
+      installed plantsim from the tag, 42 passed)
 
 ## Later
 - CI running the core suite and `test_units.sh`.
