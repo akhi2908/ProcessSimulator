@@ -18,6 +18,10 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       already has a makeup rate cut, days 14.5-15.2, which is the upstream event for the urea demo.)
       (cf62591; AmmoniaSim e439951)
 
+## Part C: releases
+- [ ] C1. Tag `v0.1.0`; units pin it (ADR 0005). Check: a fresh clone of AmmoniaSim installs without the
+      sibling folder and its fast suite passes.
+
 ## Later
-- Pin units to core git tags once a remote exists; CI running the core suite and `test_units.sh`.
+- CI running the core suite and `test_units.sh`.
 - A merged site historian (several units in one store).

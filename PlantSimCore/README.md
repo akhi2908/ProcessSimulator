@@ -21,7 +21,12 @@ physics, plant wiring, tag list, fault types and HMI layouts; the core supplies 
 python3 -m venv .venv
 .venv/bin/pip install -e ".[test]"
 ```
-Each unit installs the core editable into its own venv: `pip install -e ../PlantSimCore`.
+Units pin a release tag in their pyproject (ADR 0005):
+`plantsim @ git+https://github.com/akhi2908/PlantSimCore.git@v0.1.0`. While changing the core, install it
+editable into the unit's venv instead: `pip install -e ../PlantSimCore`.
+
+Release: set `version` in pyproject, update CHANGELOG, run `scripts/test_units.sh`, commit, then
+`git tag vX.Y.Z && git push origin vX.Y.Z`, and bump the pin in each unit.
 
 ## Tests
 ```

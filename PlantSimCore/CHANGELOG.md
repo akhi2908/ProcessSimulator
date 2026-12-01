@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-01, tag v0.1.0)
 - Extracted from AmmoniaSim v0.1 (9417e2d): tags, control, instruments, disturbances, scenario run loop, answer
   key, historian (artifacts, compression, grid, replay, client), description builder, CLI, Streamlit viewer, DCS
   rendering, P&ID primitives. AmmoniaSim outputs are byte-identical before and after.
