@@ -21,13 +21,15 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       `test_viewer.py` (bc8997c)
 - [x] 11. Data exploration notebook `notebooks/explore.ipynb` (after HistorianRCA's starter): runs end to end on
       the demo run; never reads `key/`. `test_notebook.py`; manual check: `jupyter nbconvert --execute` (e439951)
-- [ ] 12. Shared core: unit-agnostic code moved to `plantsim` (../PlantSimCore); AmmoniaSim is a `Unit`.
+- [x] 12. Shared core: unit-agnostic code moved to `plantsim` (../PlantSimCore); AmmoniaSim is a `Unit`.
       Outputs byte-identical to before (run data, answer key, description, DCS and P&ID renders); golden
       snapshot unchanged; full suite incl. slow passes. Generic tests (control, instruments, compression,
-      historian client on a toy unit) now live in the core.
-- [ ] 13. Coupling export: `Plant.streams()` written to `key/site_streams.parquet` once per minute for UreaSim;
+      historian client on a toy unit) now live in the core. (e439951)
+      Checked 2026-12-01: 30-day demo generated at 9417e2d and at e439951; every run file byte-identical
+      (only `key/site_streams.parquet` new); DCS and P&ID renders byte-identical for five value sets.
+- [x] 13. Coupling export: `Plant.streams()` written to `key/site_streams.parquet` once per minute for UreaSim;
       not in the live store; outputs otherwise byte-identical. `test_streams.py`. The demo's makeup cut
-      (days 14.5-15.2) is the upstream event for the urea demo, so no separate site scenario was added.
+      (days 14.5-15.2) is the upstream event for the urea demo, so no separate site scenario was added. (e439951)
 - [ ] Blind review of a 30-day run by an ammonia engineer before any dataset is shared.
 
 ## Changes from the approved plan
