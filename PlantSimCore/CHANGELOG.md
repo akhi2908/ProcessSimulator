@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- CI (GitHub Actions): core suite, and every unit's fast and slow suites against the pushed core.
+
 ## 0.1.1 (2026-12-01, tag v0.1.1)
 - Fix: `replay` now deletes the store's `-wal` and `-shm` files as well as the database. Stale ones left by a
   stopped replay, while a viewer still held the store open, made the next replay fail with "disk I/O error".

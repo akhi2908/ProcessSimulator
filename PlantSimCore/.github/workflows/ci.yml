@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -e ".[test]"
+      - run: pytest
+
+  units:
+    # Every sibling unit's suites against this core commit, as scripts/test_units.sh does locally (ADR 0002, 0005).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: PlantSimCore
+      - uses: actions/checkout@v4
+        with:
+          repository: akhi2908/AmmoniaSim
+          path: AmmoniaSim
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Unit venv with this core installed editable over its pin
+        run: |
+          python -m venv AmmoniaSim/.venv
+          AmmoniaSim/.venv/bin/pip install -e "./AmmoniaSim[test]"
+          AmmoniaSim/.venv/bin/pip install -e ./PlantSimCore
+      - run: sh PlantSimCore/scripts/test_units.sh
+      - run: sh PlantSimCore/scripts/test_units.sh -m slow

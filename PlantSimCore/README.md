@@ -34,6 +34,8 @@ Release: set `version` in pyproject, update CHANGELOG, run `scripts/test_units.s
 scripts/test_units.sh         # every sibling unit's fast suite against this working copy; run before any core commit
 scripts/test_units.sh -m slow # their slow suites
 ```
+GitHub Actions (`.github/workflows/ci.yml`) runs the core suite, and AmmoniaSim's fast and slow suites against
+the pushed core through `test_units.sh`, on every push to main, tag and pull request.
 
 ## Writing a unit
 See `tests/toyunit.py` for the smallest complete example, and `docs/ARCHITECTURE.md` for the contract.
