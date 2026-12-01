@@ -5,8 +5,8 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 Approved 2026-12-01 with the defaults: CO2-stripping process, scope to urea melt (no finishing), most of
 AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
 
-- [ ] 0. Scaffold: repo, venv with `plantsim` pinned to v0.2.0, docs, ADRs 0001-0008, CI. `pytest` runs locally and
-      on GitHub.
+- [x] 0. Scaffold: repo, venv with `plantsim` pinned to v0.2.0, docs, ADRs 0001-0008, CI. `pytest` runs locally and
+      on GitHub. (a826281; merged 993eea2; Actions run 46746942380)
 - [ ] 1. Literature check, then thermo and reactor: confirm a source with tabulated plant or design data (see
       docs/references.md); steady-state reactor matches it (conversion and outlet temperature within tolerances
       stated in the test). `test_thermo.py`, `test_reactor.py`
