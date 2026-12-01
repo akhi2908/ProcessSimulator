@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Core pin bumped to `plantsim` v0.1.1 (fixes `ammsim replay` failing with "disk I/O error" over a store a
+  viewer still holds open).
 - Demo scenario: cooler fouling magnitude 0.5 -> 0.15 of H-583 UA. At 0.5 the loop ran away to the 300 barg
   transmitter limit (separator 75 degC); at 0.15 PI-201 peaks at ~232 barg (normal 199-222) and the separator at
   ~49 degC, still clearly detectable. Slow suite now checks the demo keeps every measured tag off its range limits.
