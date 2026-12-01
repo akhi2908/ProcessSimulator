@@ -17,6 +17,8 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       `Plant.streams()`. Streams tests; AmmoniaSim golden unchanged. (No `site_demo.yaml`: AmmoniaSim's demo
       already has a makeup rate cut, days 14.5-15.2, which is the upstream event for the urea demo.)
       (cf62591; AmmoniaSim e439951)
+- [ ] B2. Downstream scenarios: `upstream:` field; streams passed to `make_plant(..., streams=)`; answer key
+      records the upstream run (scenario, seed, streams SHA-256). Streams tests; AmmoniaSim demo byte-identical.
 
 ## Part C: releases
 - [x] C1. Tag `v0.1.0`; units pin it (ADR 0005). Check: a fresh clone of AmmoniaSim installs without the

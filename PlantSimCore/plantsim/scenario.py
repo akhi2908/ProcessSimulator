@@ -1,10 +1,15 @@
 """Scenario: duration, seed, faults, operator actions and data artifacts. Runs a unit's plant and returns the
 measured data plus the answer key."""
+import hashlib
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import yaml
+
+from . import streams as ST
 
 
 @dataclass
@@ -19,6 +24,7 @@ class Scenario:
     outages: list = field(default_factory=list)     # {node, day, minutes}
     stuck: list = field(default_factory=list)       # {tag, day, minutes}
     spikes_per_day: float = 0.0
+    upstream: str | None = None                     # upstream run folder, relative to the scenario file (ADR 0004)
 
     @classmethod
     def load(cls, path, faults):
@@ -29,6 +35,8 @@ class Scenario:
         for f in d.get("faults", []):
             if f["type"] not in faults:
                 raise ValueError(f"unknown fault type {f['type']}; known: {sorted(faults)}")
+        if d.get("upstream"):
+            d["upstream"] = str(Path(path).parent / d["upstream"])
         return cls(**d)
 
     def at(self, day):
@@ -52,7 +60,11 @@ def run(unit, sc: Scenario, progress=None, streams=None):
     streams: a list; if given and the plant has streams(), one row of true stream values per minute is appended
     (see plantsim.streams)."""
     hour0 = (sc.start.hour + sc.start.minute / 60 + sc.utc_offset_hours) % 24
-    plant = unit.make_plant(seed=sc.seed, start_hour_local=hour0)
+    if sc.upstream:   # downstream unit: the upstream run's true streams, checked to cover this scenario
+        plant = unit.make_plant(seed=sc.seed, start_hour_local=hour0,
+                                streams=ST.read(sc.upstream, sc.start, sc.days))
+    else:
+        plant = unit.make_plant(seed=sc.seed, start_hour_local=hour0)
     n = int(round(sc.days * 86400 / unit.dt))
     meas = np.empty((n, len(unit.tags)), dtype=np.float32)
     actions = sorted(sc.actions, key=lambda a: a["day"])
@@ -76,9 +88,17 @@ def run(unit, sc: Scenario, progress=None, streams=None):
     return times, meas, answer_key(sc, unit.faults)
 
 
+def _upstream_record(run_dir):
+    """Which upstream run drove this one: its scenario and seed, and a hash of the exact streams used."""
+    run_dir = Path(run_dir)
+    up = json.loads((run_dir / "key" / "answer_key.json").read_text())
+    return {"scenario": up["scenario"], "seed": up["seed"],
+            "streams_sha256": hashlib.sha256((run_dir / "key" / ST.FILE).read_bytes()).hexdigest()}
+
+
 def answer_key(sc: Scenario, faults):
     iso = lambda day: sc.at(day).round("s").strftime("%Y-%m-%dT%H:%M:%SZ")
-    return {
+    key = {
         "scenario": sc.name, "seed": sc.seed, "start": iso(0), "end": iso(sc.days),
         "faults": [dict(type=f["type"], start_utc=iso(f["start_day"]), end_utc=iso(f["end_day"]),
                         magnitude=f.get("magnitude", faults[f["type"]]["default"]),
@@ -92,3 +112,6 @@ def answer_key(sc: Scenario, faults):
                       "stuck": [dict(tag=s["tag"], start_utc=iso(s["day"]), minutes=s["minutes"]) for s in sc.stuck],
                       "spikes_per_day": sc.spikes_per_day},
     }
+    if sc.upstream:
+        key["upstream"] = _upstream_record(sc.upstream)
+    return key

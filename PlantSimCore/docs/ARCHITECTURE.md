@@ -40,6 +40,10 @@ flowchart LR
 - `name` (CLI program), `title`, `tags` (list of `Tag`, the order of every measured vector), `faults`
   (type -> `default`, `units`, `cause`, `evidence`), `dt` (scan, s), `make_plant(seed, start_hour_local)`,
   `describe()`.
+- Downstream units: a scenario with `upstream: <run folder>` (relative to the scenario file) makes the core call
+  `make_plant(seed, start_hour_local, streams=df)`, where `df` is the upstream run's `key/site_streams.parquet`
+  checked to cover the scenario (one row per minute from its start). The answer key then records `upstream`:
+  the upstream scenario, seed and the SHA-256 of the streams file.
 - The plant: `step() -> np.ndarray` measured values in `tags` order; `set(tag, value)` for operator entries
   (`X.SP`, `X.MODE`, `X.OP` in MAN); `apply_faults([(type, magnitude)])`, called before every step with each
   scenario fault's current magnitude (0 outside its window).

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-01, tag v0.2.0)
+- Downstream units (ADR 0004): a scenario's `upstream:` run folder feeds its true streams to
+  `make_plant(..., streams=)`; coverage is checked and the answer key records the upstream scenario, seed and
+  streams hash. Scenarios without `upstream` behave exactly as before (AmmoniaSim demo byte-identical).
+- `scripts/test_units.sh`: a unit with no tests selected (pytest exit 5, e.g. no slow tests yet) passes.
 - CI (GitHub Actions): core suite, and every unit's fast and slow suites against the pushed core.
 
 ## 0.1.1 (2026-12-01, tag v0.1.1)

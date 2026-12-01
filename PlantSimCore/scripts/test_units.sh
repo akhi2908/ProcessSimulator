@@ -10,7 +10,8 @@ for unit in "$here"/../*/; do
     grep -qs '"plantsim' "$unit/pyproject.toml" || continue
     echo "== $(basename "$unit")"
     if [ ! -x "$unit/.venv/bin/pytest" ]; then echo "   no .venv/bin/pytest, skipped"; status=1; continue; fi
-    if out=$(cd "$unit" && .venv/bin/pytest -q "$@" 2>&1); then echo "   $(echo "$out" | tail -1)"
+    out=$(cd "$unit" && .venv/bin/pytest -q "$@" 2>&1) && rc=0 || rc=$?
+    if [ $rc = 0 ] || [ $rc = 5 ]; then echo "   $(echo "$out" | tail -1)"   # 5: no tests selected (e.g. no slow tests yet)
     else echo "$out" | tail -20; status=1; fi
 done
 exit $status
