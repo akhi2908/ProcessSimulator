@@ -3,9 +3,11 @@ import math
 
 import numpy as np
 
+from plantsim.control import AUTO, PI, Valve
+from plantsim.disturbances import OU
+from plantsim.instruments import InstrumentBank
+
 from . import params as P
-from .control import AUTO, PI, Valve
-from .instruments import InstrumentBank
 from .loop import FEED_MAX, POS_NOM, PURGE_MAX, SPEED_NOM, Inputs, Loop
 from .tags import BY_NAME, NAMES, TAGS
 
@@ -25,18 +27,6 @@ VALVES = {"TIC-301": "TV-301", "TIC-302": "TV-302", "TIC-303": "TV-303", "LIC-50
 SPEED_RATE = 20.0  # rpm/s, recycle compressor speed ramp limit
 
 
-class OU:
-    """Ornstein-Uhlenbeck disturbance with mean 0."""
-
-    def __init__(self, rng, sigma, tau, dt):
-        self.rng, self.x = rng, 0.0
-        self.a, self.s = math.exp(-dt / tau), sigma * math.sqrt(1 - math.exp(-2 * dt / tau))
-
-    def __call__(self):
-        self.x = self.a * self.x + self.s * self.rng.standard_normal()
-        return self.x
-
-
 class Plant:
     def __init__(self, seed=0, start_hour_local=0.0, dt=P.DT):
         self.dt = dt
@@ -46,7 +36,7 @@ class Plant:
         self.valves = {k: Valve(v["op"]) for k, v in CONTROLLERS.items()}
         self.speed_sp = SPEED_NOM
         self.speed = SPEED_NOM
-        self.inst = InstrumentBank(self.rng, dt)
+        self.inst = InstrumentBank(TAGS, self.rng, dt)
         self.t = 0.0
         self.start_hour = start_hour_local
         d = lambda s, tau: OU(self.rng, s, tau, dt)
@@ -56,6 +46,29 @@ class Plant:
         self.mod = dict(oxygenates_add=0.0, cooler_ua_loss=0.0, hn_delta=0.0, stiction={}, bias={})
         self._idx = {n: i for i, n in enumerate(NAMES)}
         self.loop.step(self._inputs(), dt)   # first evaluation so outputs exist
+
+    def apply_faults(self, faults):
+        """faults: [(fault type, current magnitude)] from the scenario, applied to this step."""
+        m = dict(oxygenates_add=0.0, cooler_ua_loss=0.0, hn_delta=0.0, stiction={}, bias={})
+        for kind, x in faults:
+            if kind == "oxygenate_slip":
+                m["oxygenates_add"] += x
+            elif kind == "cooler_fouling":
+                m["cooler_ua_loss"] += x
+            elif kind == "makeup_hn_upset":
+                m["hn_delta"] += x
+            elif kind == "valve_stiction" and x > 0:
+                m["stiction"]["TV-302"] = x
+            elif kind == "level_transmitter_bias":
+                m["bias"]["LIC-501.PV"] = x
+        self.mod = m
+
+    def streams(self):
+        """True values a downstream unit (urea) needs, exported once per minute to key/site_streams.parquet:
+        makeup gas (proxy for front-end rate, hence CO2 production) and liquid NH3 product."""
+        o = self.loop.out
+        return {"makeup_t_h": o["feed_th"], "makeup_h2_kmol_h": o["feed_n"][0], "makeup_n2_kmol_h": o["feed_n"][1],
+                "nh3_product_t_h": o["product_th"]}
 
     # ---------- disturbances and inputs ----------
     def _inputs(self):

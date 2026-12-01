@@ -3,7 +3,7 @@ import sqlite3
 import pandas as pd
 import pytest
 
-from ammsim.historian import Historian
+from plantsim.historian import Historian
 
 
 def test_query_never_returns_future(short_db):
@@ -42,5 +42,5 @@ def test_client_is_read_only_and_has_no_answer_key(short_db, short_run):
     assert tables == {"points", "meta", "tags"}
     key_text = (short_run / "key" / "answer_key.json").read_text()
     assert "root_cause" not in short_db.read_bytes().decode("latin-1")
-    assert "answer_key" not in open(__import__("ammsim.historian", fromlist=["x"]).__file__).read()
+    assert "answer_key" not in open(__import__("plantsim.historian", fromlist=["x"]).__file__).read()
     assert key_text   # the key exists, but only in the run's key/ folder

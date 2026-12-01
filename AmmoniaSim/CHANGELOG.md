@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Shared core: tags, control, instruments, disturbances, scenario run loop, historian, CLI, description
+  builder, viewer and HMI primitives moved to `plantsim` (../PlantSimCore). `ammsim.unit.UNIT` describes this
+  unit; fault mapping moved to `Plant.apply_faults`. No change in outputs.
+- Coupling export: true makeup gas and NH3 product per minute in `key/site_streams.parquet`, the feed for UreaSim.
+- Data exploration notebook `notebooks/explore.ipynb`: artifact map, operator actions, 29 physics/redundancy
+  residuals, baseline z-scores, candidate windows and drill-down. `notebook` extra in pyproject.
 - Viewer: P&ID tab (SVG) with equipment symbols, process and signal lines, and all 62 tags at their measurement
   points.
 - Viewer: views chosen with a selector instead of tabs, so only the visible one refreshes (the page was

@@ -6,8 +6,9 @@ analysis and other process agents. Inspired by the HistorianRCA benchmark. Not m
 ## Setup
 ```
 python3 -m venv .venv
-.venv/bin/pip install -e ".[test]"
+.venv/bin/pip install -e ../PlantSimCore -e ".[test]"
 ```
+The shared core `plantsim` (control, instruments, historian, CLI, viewer) lives in `../PlantSimCore`.
 
 ## Use
 ```
@@ -19,9 +20,17 @@ python3 -m venv .venv
 A run folder holds `historian.parquet`, `historian_60s.parquet`, `tags.csv`, `PROCESS_DESCRIPTION.md`, and
 the answer key in `key/`. Give agents the folder without `key/`, or only the replay store.
 
+Data exploration notebook (reads only the agent-facing files of a run folder, never `key/`):
+```
+.venv/bin/pip install -e ".[notebook]"
+.venv/bin/jupyter lab notebooks/explore.ipynb     # set RUN_DIR in the first code cell
+```
+It maps artifacts and operator actions, computes physics and redundancy residuals, scores them against the first
+days of the record and lists candidate abnormal windows to drill into.
+
 From Python:
 ```python
-from ammsim.historian import Historian
+from plantsim.historian import Historian
 h = Historian("runs/demo/live.sqlite")
 h.now(); h.query("PI-501", resample="5min"); h.events()
 ```
