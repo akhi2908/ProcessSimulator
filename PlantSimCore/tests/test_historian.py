@@ -72,3 +72,34 @@ def test_client_is_read_only_and_has_no_answer_key(toy_db, toy_run):
     assert "root_cause" not in toy_db.read_bytes().decode("latin-1")
     assert "answer_key" not in open(__import__("plantsim.historian", fromlist=["x"]).__file__).read()
     assert (toy_run / "key" / "answer_key.json").read_text()   # the key exists, but only in key/
+
+
+
+def test_replay_over_stale_store_held_open_by_a_viewer(toy_run, tmp_path):
+    # Real failure: a streaming replay was stopped (its -wal and -shm left behind) while a viewer process kept the
+    # store open; replaying to the same path then raised "disk I/O error" because only live.sqlite was deleted.
+    import subprocess
+    import sys
+    import time
+    from plantsim.historian import replay
+    db = tmp_path / "live.sqlite"
+    subprocess.run([sys.executable, "-c", f"""
+import os, sqlite3
+c = sqlite3.connect({str(db)!r}); c.execute('PRAGMA journal_mode=WAL'); c.execute('PRAGMA wal_autocheckpoint=0')
+c.execute('CREATE TABLE points(tag, ts, value, quality)')
+for k in range(300):
+    c.executemany('INSERT INTO points VALUES (?,?,?,?)', [('T', k * 1000 + i, 1.0, 0) for i in range(1000)]); c.commit()
+os._exit(0)"""], check=True)
+    viewer = subprocess.Popen([sys.executable, "-c", f"""
+import sqlite3, time
+c = sqlite3.connect('file:{db}?mode=ro', uri=True); c.execute('SELECT count(*) FROM points').fetchone()
+print('ready', flush=True)
+while True:
+    time.sleep(0.2); c.execute('SELECT count(*) FROM points').fetchone()"""], stdout=subprocess.PIPE, text=True)
+    try:
+        assert viewer.stdout.readline().strip() == "ready"
+        time.sleep(0.3)
+        replay(toy_run, db, speed=0, log=lambda *_: None)
+        assert len(Historian(db).latest()) == len(NAMES)
+    finally:
+        viewer.kill()

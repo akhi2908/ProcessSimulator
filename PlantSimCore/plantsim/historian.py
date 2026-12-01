@@ -148,8 +148,9 @@ def replay(run_dir, db_path, speed=600.0, tick=0.5, log=print):
     run_dir, db_path = Path(run_dir), Path(db_path)
     long = pd.read_parquet(run_dir / "historian.parquet")
     tags = pd.read_csv(run_dir / "tags.csv")
-    if db_path.exists():
-        db_path.unlink()
+    # Remove the WAL side files too: stale ones from a stopped replay, still held open by a viewer, break the new store.
+    for p in (db_path, db_path.with_name(db_path.name + "-wal"), db_path.with_name(db_path.name + "-shm")):
+        p.unlink(missing_ok=True)
     con = sqlite3.connect(db_path)
     con.execute("PRAGMA journal_mode=WAL")
     con.executescript(SCHEMA)
