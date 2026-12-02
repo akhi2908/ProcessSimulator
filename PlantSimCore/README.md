@@ -14,7 +14,8 @@ physics, plant wiring, tag list, fault types and HMI layouts; the core supplies 
 | `plantsim.historian` | Artifacts (outages, stuck, spikes), swinging-door compression, 1-minute grid, SQLite WAL replay, read-only `Historian` client capped at `now()`. |
 | `plantsim.describe` | `build(...)`: PROCESS_DESCRIPTION.md from a fixed physics template plus generated tables. |
 | `plantsim.cli` | `make_cli(unit)`: `generate`, `replay`, `describe`. |
-| `plantsim.app` | Streamlit viewer (`viewer.main`), DCS overview rendering (`dcs`), P&ID primitives (`pid`). |
+| `plantsim.site` | Site historian (ADR 0006): `plantsim site-replay site.yaml --db site.sqlite` merges several units' runs into one store, tags prefixed by unit (`AMM:PI-501`). |
+| `plantsim.app` | Streamlit viewer (`viewer.main`), site viewer (`site_viewer.py`: one unit's P&ID/DCS at a time, trends across units), DCS overview rendering (`dcs`), P&ID primitives (`pid`). |
 
 ## Setup
 ```

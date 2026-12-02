@@ -1,5 +1,6 @@
 """Historian layer: data artifacts, swinging-door compression, parquet and SQLite writers, and the
 read-only Historian client that agents and the viewer use."""
+import json
 import sqlite3
 import time
 from pathlib import Path
@@ -145,9 +146,27 @@ def _ms(ts):
 def replay(run_dir, db_path, speed=600.0, tick=0.5, log=print):
     """Stream a batch run's historian.parquet into a SQLite store as simulated time advances.
     speed = simulated seconds per wall second; speed <= 0 loads everything at once."""
-    run_dir, db_path = Path(run_dir), Path(db_path)
-    long = pd.read_parquet(run_dir / "historian.parquet")
-    tags = pd.read_csv(run_dir / "tags.csv")
+    replay_site([("", run_dir)], db_path, speed, tick, log)
+
+
+def _prefixed(run_dir, prefix):
+    """A run's points and tag table, with every tag, loop and DCS node name prefixed ("UREA:FI-101")."""
+    long = pd.read_parquet(Path(run_dir) / "historian.parquet")
+    tags = pd.read_csv(Path(run_dir) / "tags.csv")
+    if prefix:
+        p = lambda s: s.where(s.isna(), prefix + ":" + s.astype(str))
+        long["tag"] = prefix + ":" + long.tag.astype(str)
+        tags["tag"], tags["loop"], tags["dcs_node"] = prefix + ":" + tags.tag, p(tags.loop), p(tags.dcs_node)
+    return long, tags
+
+
+def replay_site(runs, db_path, speed=600.0, tick=0.5, log=print, site=None):
+    """Stream several runs into one SQLite store (a site historian, ADR 0006). runs: [(prefix, run folder)]; an empty
+    prefix keeps the tag names. site: the site record kept in the store's meta table (Historian.site())."""
+    db_path = Path(db_path)
+    parts = [_prefixed(r, p) for p, r in runs]
+    long = pd.concat([lg for lg, _ in parts], ignore_index=True).sort_values(["timestamp", "tag"], kind="stable")
+    tags = pd.concat([t for _, t in parts], ignore_index=True)
     # Remove the WAL side files too: stale ones from a stopped replay, still held open by a viewer, break the new store.
     for p in (db_path, db_path.with_name(db_path.name + "-wal"), db_path.with_name(db_path.name + "-shm")):
         p.unlink(missing_ok=True)
@@ -162,7 +181,8 @@ def replay(run_dir, db_path, speed=600.0, tick=0.5, log=print):
                     long.quality.astype(int).tolist()))
     t0, t_end = int(ts.min()), int(ts.max())
     con.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)",
-                    [("start", str(t0)), ("end", str(t_end)), ("now", str(t0))])
+                    [("start", str(t0)), ("end", str(t_end)), ("now", str(t0))]
+                    + ([("site", json.dumps(site))] if site else []))
     con.commit()
     i, wall0 = 0, time.monotonic()
     while True:
@@ -199,6 +219,11 @@ class Historian:
 
     def tags(self):
         return pd.read_sql("SELECT * FROM tags", self.con)
+
+    def site(self):
+        """For a site store: {name, units: [{prefix, title, app, description}]}. None for a single unit's store."""
+        r = self.con.execute("SELECT value FROM meta WHERE key='site'").fetchone()
+        return json.loads(r[0]) if r else None
 
     def query(self, tag, start=None, end=None, resample=None):
         """Stored points for one tag between start and end (both capped at now). With resample

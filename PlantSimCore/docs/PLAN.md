@@ -31,5 +31,9 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       upstream. Check: first run green on GitHub. (c3d8f0d; Actions run 46948554412: core 34 passed;
       units AmmoniaSim 42 + 4 slow, UreaSim 55 + 11 slow, none skipped; 6 m 31 s)
 
+## Part D: site
+- [ ] D1. Site historian (ADR 0006): `plantsim site-replay site.yaml` merges several units' runs into one store with
+      unit-prefixed tags; site viewer. Check: `test_site.py`; the AmmoniaSim + UreaSim demo runs merge and every view
+      renders for both units.
+
 ## Later
-- A merged site historian (several units in one store).

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-02, tag v0.3.0)
+- Site historian (ADR 0006): `plantsim site-replay site.yaml --db site.sqlite` merges several units' runs into one
+  live store, tags prefixed by unit (`AMM:PI-501`, `UREA:FI-101`); `Historian.site()`; a site viewer
+  (`plantsim/app/site_viewer.py`) with each unit's P&ID, DCS and physics and trends across units. Single-unit
+  `replay` unchanged. New console script `plantsim`.
 - CI: the `units` job also checks out UreaSim and runs its fast and slow suites; AmmoniaSim's demo run is
   generated first, so UreaSim's coupled tests run end to end.
 

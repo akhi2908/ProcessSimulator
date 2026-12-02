@@ -26,6 +26,33 @@ def _client(p):
     return Historian(p)
 
 
+def trends_view(h, tags, labels, chosen, hours):
+    """Trend charts of the chosen tags over the last `hours`, latest values and operator entries."""
+    now = h.now()
+    st.markdown(f"**Simulated time:** {now:%Y-%m-%d %H:%M:%S} UTC")
+    start = now - pd.Timedelta(hours=hours)
+    cols = st.columns(2)
+    for i, tag in enumerate(chosen):
+        df = h.query(tag, start=start)
+        with cols[i % 2]:
+            st.caption(labels[tag])
+            if df.empty:
+                st.info("no data yet")
+            else:
+                st.line_chart(df.set_index("timestamp").value, height=180)   # bad points are NaN: gaps
+    left, right = st.columns([3, 2])
+    with left:
+        st.subheader("Latest values")
+        lat = h.latest().merge(tags[["tag", "description", "units"]], on="tag")
+        lat["quality"] = lat.quality.map({0: "good", 1: "uncertain", 2: "bad"})
+        st.dataframe(lat[["tag", "description", "value", "units", "quality", "timestamp"]],
+                     hide_index=True, height=300)
+    with right:
+        st.subheader("Operator entries (setpoints and modes)")
+        st.dataframe(h.events(start=start).sort_values("timestamp", ascending=False), hide_index=True,
+                     height=300)
+
+
 def main(page_title, title, env_var, pid_render, dcs_render, describe, default_trends):
     """pid_render / dcs_render: (values, meta, now_text) -> SVG / HTML string; describe: () -> markdown."""
     st.set_page_config(page_title=page_title, layout="wide")
@@ -65,29 +92,7 @@ def main(page_title, title, env_var, pid_render, dcs_render, describe, default_t
 
     @st.fragment(run_every="2s" if refresh else None)
     def trends():
-        now = h.now()
-        st.markdown(f"**Simulated time:** {now:%Y-%m-%d %H:%M:%S} UTC")
-        start = now - pd.Timedelta(hours=hours)
-        cols = st.columns(2)
-        for i, tag in enumerate(chosen):
-            df = h.query(tag, start=start)
-            with cols[i % 2]:
-                st.caption(labels[tag])
-                if df.empty:
-                    st.info("no data yet")
-                else:
-                    st.line_chart(df.set_index("timestamp").value, height=180)   # bad points are NaN: gaps
-        left, right = st.columns([3, 2])
-        with left:
-            st.subheader("Latest values")
-            lat = h.latest().merge(tags[["tag", "description", "units"]], on="tag")
-            lat["quality"] = lat.quality.map({0: "good", 1: "uncertain", 2: "bad"})
-            st.dataframe(lat[["tag", "description", "value", "units", "quality", "timestamp"]],
-                         hide_index=True, height=300)
-        with right:
-            st.subheader("Operator entries (setpoints and modes)")
-            st.dataframe(h.events(start=start).sort_values("timestamp", ascending=False), hide_index=True,
-                         height=300)
+        trends_view(h, tags, labels, chosen, hours)
 
     if view == "P&ID":
         pid_view()

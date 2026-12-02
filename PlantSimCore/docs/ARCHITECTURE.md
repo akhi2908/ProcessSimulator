@@ -13,14 +13,16 @@ flowchart LR
         HIST[historian<br/>artifacts, compress, grid,<br/>replay, Historian client]
         DESC[describe.build]
         CLI[cli.make_cli]
-        APP[app.viewer, app.dcs, app.pid]
+        SITE[site: site-replay<br/>units merged, tags prefixed]
+        APP[app.viewer, app.site_viewer,<br/>app.dcs, app.pid]
     end
     subgraph AMM["AmmoniaSim (ammsim)"]
         AU[unit.UNIT] --> AP[plant.Plant<br/>loop, converter, thermo]
         AL[app layouts<br/>pid.py, dcs.py]
     end
-    subgraph URE["UreaSim (ureasim), planned"]
+    subgraph URE["UreaSim (ureasim)"]
         UU[unit.UNIT]
+        UL[app layouts<br/>pid.py, dcs.py]
     end
     AU -.implements.-> UNITIF
     UU -.implements.-> UNITIF
@@ -34,6 +36,8 @@ flowchart LR
     DB --> HC[Historian client] --> AG[agents]
     HC --> APP
     AL --> APP
+    UL --> APP
+    PQ --> SITE --> SDB[(site.sqlite<br/>AMM:..., UREA:...)] --> HC
 ```
 
 ## The unit contract (`plantsim.unit.Unit`)
@@ -67,3 +71,11 @@ caps every read at `now()`. Agents get the run folder without `key/`, or only th
 ## Versioning
 Semver. Units declare `plantsim>=0.1,<0.2`. An interface change bumps the minor version and updates every unit
 in the same session; `scripts/test_units.sh` must pass before a core commit.
+
+## Site historian (ADR 0006)
+`plantsim.site.replay(site.yaml, db)` reads each unit's `historian.parquet`, `tags.csv` and
+`PROCESS_DESCRIPTION.md` (never `key/`), prefixes tag, loop and DCS node names with the unit prefix and streams
+everything into one store through `historian.replay_site`. Single-unit `replay(run, db)` is
+`replay_site([("", run)], db)`, unchanged. `Historian.site()` returns the site record (name; per unit prefix, title,
+app folder, description) or None. `app/site_viewer.py` loads each unit's `app/dcs.py` and `app/pid.py` by path and
+gives them the unit's values with the prefix removed.
