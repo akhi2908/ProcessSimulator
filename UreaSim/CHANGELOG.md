@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Milestone 9: PlantSimCore's CI runs UreaSim's fast and slow suites against every core commit, downstream of a
+  freshly generated AmmoniaSim demo run.
 - Milestone 8: 30-day coupled demo (`scenarios/demo.yaml`) downstream of AmmoniaSim's demo: the five faults, four
   operator-action distractors, node outages, stuck tags and spikes. Generates in about 30 s; no measured tag pinned
   at a range limit. `test_runtime.py` (slow).

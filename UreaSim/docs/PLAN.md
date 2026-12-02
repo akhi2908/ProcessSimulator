@@ -27,7 +27,8 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
       layouts, Streamlit viewer through `plantsim.app.viewer`. `test_describe.py`, `test_dcs.py`, `test_pid.py` (6f7c3f7; plus `test_viewer.py`)
 - [x] 8. 30-day coupled demo: generates in under 10 min; no measured tag pinned at a range limit (as AmmoniaSim's
       guard). `test_runtime.py` (slow) (bca1cb6; about 30 s)
-- [ ] 9. PlantSimCore CI also runs UreaSim's suites (`units` job checks out UreaSim).
+- [x] 9. PlantSimCore CI also runs UreaSim's suites (`units` job checks out UreaSim). (PlantSimCore c3d8f0d;
+      run 46948554412: UreaSim 55 fast + 11 slow passed, the coupled tests against a fresh AmmoniaSim demo run)
 
 ## Faults (v0.1)
 1. HP stripper efficiency loss (tube fouling / poor liquid distribution).

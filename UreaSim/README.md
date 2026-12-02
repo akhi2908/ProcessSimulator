@@ -5,8 +5,9 @@ Simulated plant-historian data from a generic urea plant (CO2 stripping), downst
 agents. Built on the shared core [PlantSimCore](https://github.com/akhi2908/PlantSimCore). Not modelled on any real
 plant or licensor's design.
 
-**Status: in progress.** The plant, its control, the coupling to AmmoniaSim, five faults, the process
-description, the viewer and a 30-day coupled demo work. See `docs/PLAN.md`.
+**Status: v0.1 milestones complete.** The plant, its control, the coupling to AmmoniaSim, five faults, the process
+description, the viewer and a 30-day coupled demo work. See `docs/PLAN.md` for what is assumed and what is
+deferred.
 
 ## Setup
 ```
