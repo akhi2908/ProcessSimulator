@@ -32,8 +32,9 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       units AmmoniaSim 42 + 4 slow, UreaSim 55 + 11 slow, none skipped; 6 m 31 s)
 
 ## Part D: site
-- [ ] D1. Site historian (ADR 0006): `plantsim site-replay site.yaml` merges several units' runs into one store with
+- [x] D1. Site historian (ADR 0006): `plantsim site-replay site.yaml` merges several units' runs into one store with
       unit-prefixed tags; site viewer. Check: `test_site.py`; the AmmoniaSim + UreaSim demo runs merge and every view
-      renders for both units.
+      renders for both units. (92be798; demo site: 128 tags, 3.27 M points, merged in 12 s;
+      all 8 unit views render)
 
 ## Later
