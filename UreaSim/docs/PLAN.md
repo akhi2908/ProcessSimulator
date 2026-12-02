@@ -11,8 +11,8 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
       docs/references.md); steady-state reactor matches it (conversion and outlet temperature within tolerances
       stated in the test). `test_thermo.py`, `test_reactor.py`
       (1e327ae; open sources only, three assumed values, ADR 0009)
-- [ ] 2. Synthesis loop steady state: reactor, HP stripper, HP carbamate condenser, HP scrubber converge; N, C, H
-      and O atom balances close to 0.1 %. `test_loop.py`, `test_balances.py`
+- [x] 2. Synthesis loop steady state: reactor, HP stripper, HP carbamate condenser, HP scrubber converge; N, C, H
+      and O atom balances close to 0.1 %. `test_loop.py`, `test_balances.py` (f458d51)
 - [ ] 3. Closed loop: LP recirculation and vacuum evaporation to melt; PI loops (N/C ratio, pressures, stripper
       steam, LP steam drum, levels, vacuum); 24 h holds every setpoint. `UNIT` defined; `ureasim --help` runs.
       `test_closed_loop.py`
