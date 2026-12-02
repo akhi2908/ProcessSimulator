@@ -1,0 +1,24 @@
+[project]
+name = "plantsim"
+version = "0.3.0"
+description = "Shared core for plant historian simulators: control, instruments, historian, scenarios, CLI, viewer"
+requires-python = ">=3.12"
+dependencies = ["numpy", "numba", "pandas", "pyarrow", "pyyaml", "streamlit"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+plantsim = "plantsim.site:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["plantsim", "plantsim.app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running tests (run with -m slow)"]
+addopts = "-m 'not slow'"
