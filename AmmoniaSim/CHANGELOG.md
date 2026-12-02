@@ -1,0 +1,33 @@
+# Changelog
+
+## Unreleased
+- CI (GitHub Actions): fast and slow suites, installing the core from the pinned tag.
+- Core pin bumped to `plantsim` v0.1.1 (fixes `ammsim replay` failing with "disk I/O error" over a store a
+  viewer still holds open).
+- Demo scenario: cooler fouling magnitude 0.5 -> 0.15 of H-583 UA. At 0.5 the loop ran away to the 300 barg
+  transmitter limit (separator 75 degC); at 0.15 PI-201 peaks at ~232 barg (normal 199-222) and the separator at
+  ~49 degC, still clearly detectable. Slow suite now checks the demo keeps every measured tag off its range limits.
+- Core pinned to `plantsim` v0.1.0 from GitHub (PlantSimCore ADR 0005): a fresh clone installs without
+  `../PlantSimCore`.
+- Shared core: tags, control, instruments, disturbances, scenario run loop, historian, CLI, description
+  builder, viewer and HMI primitives moved to `plantsim` (../PlantSimCore). `ammsim.unit.UNIT` describes this
+  unit; fault mapping moved to `Plant.apply_faults`. No change in outputs.
+- Coupling export: true makeup gas and NH3 product per minute in `key/site_streams.parquet`, the feed for UreaSim.
+- Data exploration notebook `notebooks/explore.ipynb`: artifact map, operator actions, 29 physics/redundancy
+  residuals, baseline z-scores, candidate windows and drill-down. `notebook` extra in pyproject.
+- Viewer: P&ID tab (SVG) with equipment symbols, process and signal lines, and all 62 tags at their measurement
+  points.
+- Viewer: views chosen with a selector instead of tabs, so only the visible one refreshes (the page was
+  overloading with every tab refreshing every 2 s).
+- Fix: `Historian.events()` reported status tags re-stored after a DCS outage as operator entries; it now
+  returns only real changes, and uses the (tag, ts) index (1 s -> 0.05 s).
+- Viewer: DCS overview tab showing all 62 tags by process area, and a Physics tab with the generated process
+  description. Trends moved to their own tab.
+
+## 0.1.0 (unreleased)
+- Ammonia synthesis loop model: 3-bed quench converter (Temkin-Pyzhev, numba), loop inventory, heat recovery,
+  separator, recycle compressor; calibrated to Araujo & Skogestad (2008).
+- Seven PI loops, valve positioners with stiction, instrument layer, disturbances.
+- Five fault types, operator actions, outages, stuck readings and spikes; answer key per run.
+- Historian: swinging-door compression, parquet batch output, SQLite WAL replay, read-only `Historian` client.
+- Generated PROCESS_DESCRIPTION.md; Streamlit live viewer; test suite with fast and slow markers.

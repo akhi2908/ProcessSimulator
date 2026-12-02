@@ -1,0 +1,11 @@
+# Nominal operating point of the ammonia synthesis loop.
+# Source: Araujo & Skogestad (2008), Comput. Chem. Eng. 32, 2920-2932, Table 1 (Aspen stream table).
+# Tolerances are this project's acceptance criteria for the simplified model.
+preheater_cold_out_degC: {value: 340.1, tol: 3.0}       # stream 3
+bed_in_degC: {value: [306.3, 420.1, 423.9], tol: 3.0}    # streams 10, 12, 14
+bed_out_degC: {value: [456.2, 452.1, 449.3], tol: 3.0}   # streams 11, 13, 15
+converter_out_nh3_molfrac: {value: 0.262, tol: 0.005}    # stream 15
+loop_pressure_bar: {value: 195.3, tol: 15.0}             # stream 21. The model converts ~1.5 % less than AS08 at
+                                                         # the same inlet, so the loop settles 2-6 % higher; it also
+                                                         # swings with cooling-water temperature
+separator_degC: {value: 40.4, tol: 3.0}                  # stream 21

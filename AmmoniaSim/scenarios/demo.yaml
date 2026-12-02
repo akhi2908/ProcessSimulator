@@ -1,0 +1,24 @@
+# 30-day demo: first 10 days normal, then 3 faults and 3 operator-action distractors, plus data artifacts.
+name: demo
+start: 2025-06-01T00:00:00Z
+days: 30
+seed: 42
+utc_offset_hours: 3
+faults:
+  - {type: oxygenate_slip, start_day: 12.30, end_day: 13.10, ramp_hours: 1, magnitude: 15}
+  - {type: valve_stiction, start_day: 17.50, end_day: 20.20, ramp_hours: 12, magnitude: 2.0}
+  - {type: cooler_fouling, start_day: 23.00, end_day: 27.60, ramp_hours: 72, magnitude: 0.15}
+actions:
+  - {day: 14.50, tag: FIC-101.SP, value: 66, note: makeup gas reduced (front-end rate cut)}
+  - {day: 15.20, tag: FIC-101.SP, value: 71, note: makeup gas restored}
+  - {day: 21.00, tag: TIC-302.SP, value: 425, note: bed 2 inlet setpoint raised}
+  - {day: 25.30, tag: LIC-501.MODE, value: 0, note: level controller to MAN}
+  - {day: 25.45, tag: LIC-501.MODE, value: 1, note: level controller back to AUTO}
+outages:
+  - {node: NODE-A, day: 8.40, minutes: 45}
+  - {node: NODE-B, day: 16.10, minutes: 30}
+  - {node: NODE-C, day: 22.70, minutes: 70}
+stuck:
+  - {tag: TI-322, day: 11.00, minutes: 300}
+  - {tag: AI-301, day: 26.00, minutes: 180}
+spikes_per_day: 1.0

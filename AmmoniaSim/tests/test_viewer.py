@@ -1,0 +1,18 @@
+import os
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+APP = Path(__file__).resolve().parent.parent / "app" / "viewer.py"
+
+
+def test_viewer_renders(short_db):
+    os.environ["AMMSIM_DB"] = str(short_db)
+    at = AppTest.from_file(str(APP), default_timeout=60).run()
+    assert not at.exception
+    assert at.radio[0].options == ["P&ID", "DCS", "Trends", "Physics"]
+    assert len(at.get("html")) == 1                                  # P&ID view by default
+    at.radio[0].set_value("Trends").run()
+    assert not at.exception and any("Simulated time" in m.value for m in at.markdown)
+    at.radio[0].set_value("Physics").run()
+    assert any("Process physics" in m.value for m in at.markdown)
