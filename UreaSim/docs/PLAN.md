@@ -13,9 +13,9 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
       (1e327ae; open sources only, three assumed values, ADR 0009)
 - [x] 2. Synthesis loop steady state: reactor, HP stripper, HP carbamate condenser, HP scrubber converge; N, C, H
       and O atom balances close to 0.1 %. `test_loop.py`, `test_balances.py` (f458d51)
-- [ ] 3. Closed loop: LP recirculation and vacuum evaporation to melt; PI loops (N/C ratio, pressures, stripper
+- [x] 3. Closed loop: LP recirculation and vacuum evaporation to melt; PI loops (N/C ratio, pressures, stripper
       steam, LP steam drum, levels, vacuum); 24 h holds every setpoint. `UNIT` defined; `ureasim --help` runs.
-      `test_closed_loop.py`
+      `test_closed_loop.py` (b45afd4)
 - [ ] 4. Dynamics: realistic response to a load change; stable at design and at turndown. `test_dynamics.py` (slow)
 - [ ] 5. Coupling: runs from an AmmoniaSim run's `key/site_streams.parquet` via `upstream:`; NH3 surplus to the
       storage tank; CO2 from the makeup H2 proxy (ADR 0007); the AmmoniaSim demo's makeup cut (days 14.5-15.2)
