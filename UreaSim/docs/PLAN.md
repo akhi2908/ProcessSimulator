@@ -41,6 +41,8 @@ usable tabulated data can be obtained, fall back to textbook equilibrium data wi
 narrow v0.1 to the synthesis loop.
 
 ## Later
+- HP loop simplifications (milestone 2): no inerts or passivation air, so the scrubber has no reactor vent to
+  scrub; condenser duty counts carbamate formation only; no water stripped; no urea hydrolysis in the stripper.
 - Replace the three [ASM] reactor values (ADR 0009) from Meessen 2014 / [OJ24] when the PDFs are available.
 - Reactor temperature profile: all uncondensed CO2 condenses in the bottom stage, so it peaks at ~187 degC and
   cools to 183 degC at the top; real reactors rise along the length ([OG22] Fig. 1). Spread condensation over stages.

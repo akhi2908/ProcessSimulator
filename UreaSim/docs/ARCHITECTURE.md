@@ -29,6 +29,8 @@ flowchart LR
 - `ureasim/thermo.py`: dehydration equilibrium `k_eq(t)`, equilibrium conversion `x_eq(t, nc, hc)`,
   `driving_force(n, t)`.
 - `ureasim/reactor.py`: steady-state reactor `run(feed, t_in) -> (outlet kmol/s, stage temperatures)`, `design_feed()`.
+- `ureasim/loop.py`: HP loop `solve(load) -> dict of streams and duties`; stripper, scrubber, condenser; the LP
+  section is a boundary stream (`lp_return`) until milestone 3.
 
 ## Interfaces (from PlantSimCore v0.2.0)
 - `UNIT` (`plantsim.unit.Unit`): name `ureasim`, tags, faults, dt, `make_plant`, `describe`.

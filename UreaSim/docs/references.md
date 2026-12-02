@@ -37,4 +37,5 @@ Mavrovic 1971 equilibrium correlation (UreaKnowHow login); Inoue et al. 1972 (BC
 | CP_LIQ 1.58 Btu/lb.F | [YA75] p. 40, citing Kucheryavi & Zinovev |
 | UREA_T_D 2200 t/d | ADR 0006 |
 | F_GAS, K_REF, K2_REF | Calibrated in code (thermo.py, reactor.py) to the design point |
-| HC_RATIO 0.45, APPROACH 0.95, EA_DEHYD 60 kJ/mol | **Assumed, no source** (ADR 0009). Replace from Meessen 2014 or [OJ24] when read |
+| STRIP_DECOMP_SHARE 0.75; stripper as a component splitter; condenser as a conversion reactor | [SA02] "High Pressure Stripper Model", "High Pressure Condenser" |
+| HC_RATIO 0.45, APPROACH 0.95, EA_DEHYD 60 kJ/mol, STRIP_EFF 0.80 | **Assumed, no source** (ADR 0009). Replace from Meessen 2014 or [OJ24] when read |

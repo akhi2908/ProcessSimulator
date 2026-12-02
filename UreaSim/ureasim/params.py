@@ -41,3 +41,7 @@ APPROACH = 0.95                         # [ASM] design X / equilibrium X at the 
                                         # Uchino): reactors with more than nine baffles approach equilibrium
 EA_DEHYD = 60.0e3                       # [ASM] J/mol, activation energy of reaction 2
 CP_LIQ = 1.58 * 4186.8                  # J/kg.K, 1.58 Btu/lb.F reactor-effluent liquid [YA75]
+
+# --- HP stripper, carbamate condenser, scrubber
+STRIP_EFF = 0.80                        # [ASM] share of reactor-outlet carbamate decomposed in the HP stripper
+STRIP_DECOMP_SHARE = 0.75               # [SA02] share of stripper heat consumed by carbamate decomposition
