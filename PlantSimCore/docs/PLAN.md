@@ -27,5 +27,8 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 - [x] C2. CI: core suite, and `test_units.sh` (fast and slow) with AmmoniaSim checked out beside the core. Check:
       first runs green on GitHub. (f411382; Actions run 46742108369: core 32 s, units 2 m 9 s)
 
+- [ ] C3. CI also runs UreaSim's suites (fast and slow), with AmmoniaSim's 30-day demo generated first as UreaSim's
+      upstream. Check: first run green on GitHub.
+
 ## Later
 - A merged site historian (several units in one store).

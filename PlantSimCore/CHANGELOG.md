@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- CI: the `units` job also checks out UreaSim and runs its fast and slow suites; AmmoniaSim's demo run is
+  generated first, so UreaSim's coupled tests run end to end.
+
 ## 0.2.0 (2026-12-01, tag v0.2.0)
 - Downstream units (ADR 0004): a scenario's `upstream:` run folder feeds its true streams to
   `make_plant(..., streams=)`; coverage is checked and the answer key records the upstream scenario, seed and
