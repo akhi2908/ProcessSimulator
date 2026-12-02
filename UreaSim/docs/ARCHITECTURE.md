@@ -3,8 +3,8 @@
 UreaSim is a unit on the shared core `plantsim` (PlantSimCore), like AmmoniaSim. The core supplies tags, control,
 instruments, disturbances, the scenario run loop and answer key, the historian, CLI, description builder and
 viewer. This repo holds the urea-specific parts: physics, plant wiring, tag list, fault types and HMI layouts.
-Milestones 1-6 deliver the plant, its control and dynamics, the coupling and the faults (below); the HMI follows
-(docs/PLAN.md).
+Milestones 1-7 deliver the plant, its control and dynamics, the coupling, the faults, the description and the
+HMI (below).
 
 ## Layers
 ```mermaid
@@ -41,6 +41,10 @@ flowchart LR
   `set(tag, value)`, `apply_faults()`.
 - `ureasim/tags.py` (tag registry), `scenario.py` (the five fault types, ADR 0013; `Plant.apply_faults` maps them), `describe.py`,
   `unit.py` (`UNIT`), `cli.py` (`ureasim generate | replay | describe`).
+- `templates/process_physics.md`: the fixed physics text; `describe.py` adds the generated design basis, loop and
+  tag tables (core `plantsim.describe`).
+- `app/dcs.py`, `app/pid.py`: urea DCS overview and P&ID layouts on the core's renderers; `app/viewer.py` runs the
+  core viewer with them (`UREASIM_DB`).
 
 ## Interfaces (from PlantSimCore v0.2.0)
 - `UNIT` (`plantsim.unit.Unit`): name `ureasim`, tags, faults, dt, `make_plant`, `describe`.

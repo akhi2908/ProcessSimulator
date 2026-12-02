@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Milestone 7: process physics text (`templates/process_physics.md`) and a fuller design basis in the generated
+  `PROCESS_DESCRIPTION.md`; urea DCS overview (`app/dcs.py`), P&ID (`app/pid.py`) and the Streamlit viewer
+  (`app/viewer.py`). `test_describe.py`, `test_dcs.py`, `test_pid.py`, `test_viewer.py`.
 - Milestone 6: the five faults (stripper efficiency loss, condenser fouling, NH3 flowmeter bias, CO2 compressor
   capacity loss, biuret excursion) with root causes and evidence tags in the answer key. New NH3 flow loop FIC-102
   (cascade from AIC-201), compressor capacity limit, evaporator biuret with a lab tag AI-702. ADR 0013.

@@ -5,8 +5,8 @@ Simulated plant-historian data from a generic urea plant (CO2 stripping), downst
 agents. Built on the shared core [PlantSimCore](https://github.com/akhi2908/PlantSimCore). Not modelled on any real
 plant or licensor's design.
 
-**Status: in progress.** The plant runs and its control loops hold setpoints; coupling to AmmoniaSim, faults and
-the HMI follow. See `docs/PLAN.md`.
+**Status: in progress.** The plant, its control, the coupling to AmmoniaSim, five faults, the process
+description and the viewer work; the 30-day coupled demo follows. See `docs/PLAN.md`.
 
 ## Setup
 ```
@@ -21,6 +21,13 @@ next to this repo and run `.venv/bin/pip install -e ../PlantSimCore` afterwards.
 .venv/bin/ureasim generate scenarios/baseline.yaml --out runs/baseline
 .venv/bin/ureasim --help
 ```
+Watch a run in the viewer (P&ID, DCS overview, trends and the physics):
+```
+.venv/bin/ureasim replay runs/baseline --db runs/baseline/live.sqlite
+.venv/bin/streamlit run app/viewer.py -- --db runs/baseline/live.sqlite
+```
+`ureasim describe` writes `PROCESS_DESCRIPTION.md`; every run folder gets one too.
+
 To run downstream of an AmmoniaSim run, add `upstream: <path to its run folder>` to the scenario (same start,
 at most the same number of days). Its makeup H2 sets the CO2 and its NH3 product fills storage.
 
