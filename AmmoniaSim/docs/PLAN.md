@@ -55,5 +55,6 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 ## Later
 - MCP server over `Historian`; REST/streaming if a multi-user service is needed.
 - True live mode (simulate in real time and accept operator inputs).
-- Front end (reformer, shift, CO2 removal, methanator). Urea: UreaSim (../UreaSim), coupled one way to this unit.
+- Front end (reformer, shift, CO2 removal, methanator). It would also make the CO2 sent to UreaSim a real stream
+  (now 0.25 x makeup H2).
 - More fault types: catalyst ageing, preheater fouling, compressor faults, analyzer faults.

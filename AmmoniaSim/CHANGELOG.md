@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-02, tag ammsim-v0.2.0)
 - Depends on `plantsim>=0.3,<0.4` from `../PlantSimCore` in the same repo (PlantSimCore ADR 0007); CI runs
   from the repo root.
 - CI (GitHub Actions): fast and slow suites.
@@ -24,7 +24,7 @@
 - Viewer: DCS overview tab showing all 62 tags by process area, and a Physics tab with the generated process
   description. Trends moved to their own tab.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-11-15, tag ammsim-v0.1.0)
 - Ammonia synthesis loop model: 3-bed quench converter (Temkin-Pyzhev, numba), loop inventory, heat recovery,
   separator, recycle compressor; calibrated to Araujo & Skogestad (2008).
 - Seven PI loops, valve positioners with stiction, instrument layer, disturbances.

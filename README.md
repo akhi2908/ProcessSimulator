@@ -5,7 +5,7 @@ process agents. Each unit is a dynamic process model with its control loops, ins
 artifacts; it writes a historian dataset and a separate answer key. Not modelled on any real plant or licensor.
 
 **Coding agents: start with [`AGENTS.md`](AGENTS.md)** (what the simulator provides, data contracts, commands,
-answer-key isolation).
+answer-key isolation). Open decisions and next steps: [`ROADMAP.md`](ROADMAP.md).
 
 | Folder | Package | What it is |
 |---|---|---|
@@ -38,4 +38,4 @@ sh PlantSimCore/scripts/test_units.sh          # every unit's fast suite; add -m
 ```
 GitHub Actions (`.github/workflows/ci.yml`) runs all of it, including the coupled slow tests, on every push.
 
-Release tags are per package: `plantsim-vX.Y.Z`, `ureasim-vX.Y.Z`.
+Release tags are per package: `plantsim-vX.Y.Z`, `ammsim-vX.Y.Z`, `ureasim-vX.Y.Z`.

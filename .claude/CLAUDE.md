@@ -79,8 +79,9 @@ simulator provides, the data contracts and the commands. In each package folder:
  - docs/decisions/NNNN-title.md: short ADRs, each about 10 lines (context, decision, consequences), numbered per package. Repo-wide decisions are PlantSimCore's (0007: one repository).
  - docs/PLAN.md: the package's milestone list as a checklist. Each item is ticked only when its tests pass, with the commit hash. Open questions and deferred work go in a "Later" section.
  - docs/references.md (units): every literature source, plus which params.py values and test reference values come from it.
- - CHANGELOG.md: one entry per milestone; release tags are per package (`plantsim-vX.Y.Z`, `ureasim-vX.Y.Z`).
+ - CHANGELOG.md: one entry per milestone; release tags are per package (`plantsim-vX.Y.Z`, `ammsim-vX.Y.Z`, `ureasim-vX.Y.Z`).
  - A core change runs `PlantSimCore/scripts/test_units.sh` (every unit's suite) before its commit; CI runs everything on push.
  - When the simulator's capabilities, commands or data contracts change, update `AGENTS.md` in the same commit.
+ - Repo-wide open decisions and next steps live in `ROADMAP.md`; update it when one is decided or done.
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

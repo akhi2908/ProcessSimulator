@@ -4,7 +4,7 @@ ProcessSimulator generates realistic **plant historian data** from dynamic model
 hidden faults, operator actions and data artifacts, plus a separate **answer key**. Its purpose is building and
 evaluating root cause analysis (RCA) and other process agents. Not modelled on any real plant or licensor.
 
-Read this file first, then the package you are changing: its `README.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`
+Read this file first (open decisions and next steps are in `ROADMAP.md`), then the package you are changing: its `README.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`
 (status and deferred work) and `docs/decisions/` (ADRs). Working rules are in `.claude/CLAUDE.md`.
 
 ## Repository map
