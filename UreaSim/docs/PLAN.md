@@ -40,6 +40,9 @@ usable tabulated data can be obtained, fall back to textbook equilibrium data wi
 narrow v0.1 to the synthesis loop.
 
 ## Later
+- Replace the three [ASM] reactor values (ADR 0009) from Meessen 2014 / [OJ24] when the PDFs are available.
+- Reactor temperature profile: all uncondensed CO2 condenses in the bottom stage, so it peaks at ~187 degC and
+  cools to 183 degC at the top; real reactors rise along the length ([OG22] Fig. 1). Spread condensation over stages.
 - Granulation / prilling.
 - A urea exploration notebook (like AmmoniaSim's `notebooks/explore.ipynb`).
 - Merged site historian and a combined site viewer (AmmoniaSim + UreaSim in one store).

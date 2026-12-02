@@ -1,0 +1,43 @@
+"""Design basis and constants for the urea synthesis section. One place for every number.
+
+Sources (see docs/references.md):
+  [SA02] Satyro et al., "Modeling Urea Processes" (cheresources.com), quoting EFMA (1995) for the CO2-stripping
+         process: ~140 bar, 180-185 degC, NH3/CO2 2.95, CO2 conversion ~60 %, NH3 conversion 41 %.
+  [OG22] Ortiz Guzman & Bueno Lazo, Open Chemistry 20 (2022) 424-430: Stamicarbon reactor 166 degC (Table 2),
+         183 degC maximum (Table 3), residence time 0.42 h (Table 4); rate form Eq. 15.
+  [WP-U] Wikipedia "Urea", citing Meessen (Ullmann's, 2012) and Brouwer (2009): heats of reaction.
+  [YA75] Yazhari (1975) OSU MS thesis p. 40, citing Kucheryavi & Zinovev: reactor-effluent liquid cp.
+  [ADR]  Project decision (docs/decisions).
+  [CAL]  Calibrated in ureasim.thermo / ureasim.reactor so the design point is reproduced.
+  [ASM]  Assumed: no open source found. Listed in docs/references.md, to be replaced when a source is read.
+"""
+
+R = 8.314  # J/mol.K
+
+# Components, in this order everywhere. CARB = ammonium carbamate NH2COONH4.
+COMP = ("NH3", "CO2", "H2O", "CARB", "UREA")
+MW = {"NH3": 17.031, "CO2": 44.010, "H2O": 18.015, "CARB": 78.071, "UREA": 60.056}  # kg/kmol
+ATOMS = {  # N, C, H, O per molecule
+    "NH3": (1, 0, 3, 0), "CO2": (0, 1, 0, 2), "H2O": (0, 0, 2, 1), "CARB": (2, 1, 6, 2), "UREA": (2, 1, 4, 1)}
+
+# --- Reactions [WP-U]
+# (1) 2 NH3 + CO2 -> CARB, fast, taken as complete in the liquid (Otsuka mechanism; [OG22] sets k1 "large")
+# (2) CARB <-> UREA + H2O, slow, equilibrium-limited
+DH_CARB = -117.0e3                      # J/mol, reaction 1 (110 atm, 160 degC)
+DH_DEHYD = 15.5e3                       # J/mol, reaction 2 (160-180 degC)
+
+# --- Design point, CO2-stripping reactor
+UREA_T_D = 2200.0                       # [ADR 0006] t/d urea, within the 2,000-2,400 t/d range
+P_REACTOR = 140.0                       # bar [SA02]
+NC_RATIO = 2.95                         # mol NH3 / mol CO2, reactor feed [SA02]
+HC_RATIO = 0.45                         # [ASM] mol H2O / mol CO2, reactor feed
+X_CO2_DESIGN = 0.60                     # CO2 conversion [SA02] "about 60 %"
+X_NH3_DESIGN = 0.41                     # NH3 conversion [SA02], used only as a check
+T_IN = 166.0                            # degC reactor bottom [OG22 Table 2]
+T_OUT = 183.0                           # degC reactor top [OG22 Table 3], inside [SA02] 180-185
+TAU_H = 0.42                            # h liquid residence time [OG22 Table 4]
+N_STAGES = 3                            # CSTRs in series [SA02] "3 stages are often enough"
+APPROACH = 0.95                         # [ASM] design X / equilibrium X at the outlet temperature. [SA02] (citing
+                                        # Uchino): reactors with more than nine baffles approach equilibrium
+EA_DEHYD = 60.0e3                       # [ASM] J/mol, activation energy of reaction 2
+CP_LIQ = 1.58 * 4186.8                  # J/kg.K, 1.58 Btu/lb.F reactor-effluent liquid [YA75]

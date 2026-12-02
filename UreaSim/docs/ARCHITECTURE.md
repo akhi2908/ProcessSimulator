@@ -24,6 +24,12 @@ flowchart LR
     PQ --> REP[core: replay] --> DB[(live.sqlite)] --> VW[core: app.viewer<br/>with urea P&ID and DCS layouts]
 ```
 
+## Modules so far
+- `ureasim/params.py`: every number, tagged with its source, `[CAL]` or `[ASM]` (ADR 0009).
+- `ureasim/thermo.py`: dehydration equilibrium `k_eq(t)`, equilibrium conversion `x_eq(t, nc, hc)`,
+  `driving_force(n, t)`.
+- `ureasim/reactor.py`: steady-state reactor `run(feed, t_in) -> (outlet kmol/s, stage temperatures)`, `design_feed()`.
+
 ## Interfaces (from PlantSimCore v0.2.0)
 - `UNIT` (`plantsim.unit.Unit`): name `ureasim`, tags, faults, dt, `make_plant`, `describe`.
 - `make_plant(seed, start_hour_local, streams=df)`: `df` is the upstream AmmoniaSim run's streams, one row per
