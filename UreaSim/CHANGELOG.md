@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-02, tag v0.1.0)
 - Milestone 9: PlantSimCore's CI runs UreaSim's fast and slow suites against every core commit, downstream of a
   freshly generated AmmoniaSim demo run.
 - Milestone 8: 30-day coupled demo (`scenarios/demo.yaml`) downstream of AmmoniaSim's demo: the five faults, four
