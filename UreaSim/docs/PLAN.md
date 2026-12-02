@@ -7,9 +7,10 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
 
 - [x] 0. Scaffold: repo, venv with `plantsim` pinned to v0.2.0, docs, ADRs 0001-0008, CI. `pytest` runs locally and
       on GitHub. (a826281; merged 993eea2; Actions run 46746942380)
-- [ ] 1. Literature check, then thermo and reactor: confirm a source with tabulated plant or design data (see
+- [x] 1. Literature check, then thermo and reactor: confirm a source with tabulated plant or design data (see
       docs/references.md); steady-state reactor matches it (conversion and outlet temperature within tolerances
       stated in the test). `test_thermo.py`, `test_reactor.py`
+      (1e327ae; open sources only, three assumed values, ADR 0009)
 - [ ] 2. Synthesis loop steady state: reactor, HP stripper, HP carbamate condenser, HP scrubber converge; N, C, H
       and O atom balances close to 0.1 %. `test_loop.py`, `test_balances.py`
 - [ ] 3. Closed loop: LP recirculation and vacuum evaporation to melt; PI loops (N/C ratio, pressures, stripper
