@@ -23,8 +23,8 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
       propagates. `test_coupling.py` (2b39513)
 - [x] 6. Faults move their evidence tags in the expected direction; answer key. `test_faults.py` (8c4ebe0;
       NH3 flow loop FIC-102, compressor capacity limit, biuret and lab tag AI-702, ADR 0013)
-- [ ] 7. Description and HMI: generated PROCESS_DESCRIPTION.md (fixed physics template), DCS overview and P&ID
-      layouts, Streamlit viewer through `plantsim.app.viewer`. `test_describe.py`, `test_dcs.py`, `test_pid.py`
+- [x] 7. Description and HMI: generated PROCESS_DESCRIPTION.md (fixed physics template), DCS overview and P&ID
+      layouts, Streamlit viewer through `plantsim.app.viewer`. `test_describe.py`, `test_dcs.py`, `test_pid.py` (6f7c3f7; plus `test_viewer.py`)
 - [ ] 8. 30-day coupled demo: generates in under 10 min; no measured tag pinned at a range limit (as AmmoniaSim's
       guard). `test_runtime.py` (slow)
 - [ ] 9. PlantSimCore CI also runs UreaSim's suites (`units` job checks out UreaSim).
