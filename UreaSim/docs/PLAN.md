@@ -16,7 +16,8 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
 - [x] 3. Closed loop: LP recirculation and vacuum evaporation to melt; PI loops (N/C ratio, pressures, stripper
       steam, LP steam drum, levels, vacuum); 24 h holds every setpoint. `UNIT` defined; `ureasim --help` runs.
       `test_closed_loop.py` (b45afd4)
-- [ ] 4. Dynamics: realistic response to a load change; stable at design and at turndown. `test_dynamics.py` (slow)
+- [x] 4. Dynamics: realistic response to a load change; stable at design and at turndown. `test_dynamics.py` (slow)
+      (5b82a00; NH3/CO2 ratio feedforward, throughput-scaled gas space, ADR 0012)
 - [x] 5. Coupling: runs from an AmmoniaSim run's `key/site_streams.parquet` via `upstream:`; NH3 surplus to the
       storage tank; CO2 from the makeup H2 proxy (ADR 0007); the AmmoniaSim demo's makeup cut (days 14.5-15.2)
       propagates. `test_coupling.py` (2b39513)
