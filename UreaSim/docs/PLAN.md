@@ -41,9 +41,10 @@ usable tabulated data can be obtained, fall back to textbook equilibrium data wi
 narrow v0.1 to the synthesis loop.
 
 ## Later
-- Milestone 4 (dynamics tests) was skipped for milestone 5 on request; still open.
-- Dynamics found in milestone 3, for milestone 4: stripper steam is a fixed flow, not ratioed to load, so at
-  90 % load the reactor outlet runs ~3 K hotter; on a 10 % CO2 cut, N/C peaks at 3.13 before AIC-201 recovers it.
+- Stripper steam is a fixed flow (FIC-301), not ratioed to CO2, so the stripper is over-steamed at turndown
+  (decomposition 0.98 at 70 % load against 0.80 at design). A steam/CO2 ratio would save HP steam.
+- Fault 3 (NH3 flowmeter bias) needs an NH3 flow loop: since milestone 4 the NH3 valve is ratioed to the CO2 flow
+  and trimmed by the N/C analyzer, so no NH3 flowmeter is in a control loop yet.
 - Two-stage evaporation (one stage reaches the melt in v0.1).
 - HP loop simplifications (milestone 2): no inerts or passivation air, so the scrubber has no reactor vent to
   scrub; condenser duty counts carbamate formation only; no water stripped; no urea hydrolysis in the stripper.

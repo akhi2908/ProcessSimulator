@@ -69,6 +69,7 @@ COND0 = D["stripper_gas"]["CO2"] - GAS_TO_RX                           # kmol/s 
 T_DRUM0 = tsat_water(P.P_DRUM)
 UA_COND = COND0 * Q1 / (P.T_IN - T_DRUM0)                              # W/K
 N_GAS0 = GAS_TO_RX * P.TAU_GAS                                         # kmol CO2 in the HP gas space
+M_COND0 = mass(vec(D["stripper_gas"]) + vec(D["lp_return"])) + FRESH_NH3 * P.MW["NH3"]   # kg/s through the condenser
 STEAM_LP0 = COND0 * Q1 / P.H_FG_LP                                     # kg/s raised in the condenser
 DRUM_CAP = P.DRUM_TAU * STEAM_LP0 / (P.P_DRUM - P.P_STEAM_HDR)         # kg/bar
 SL0 = vec(D["stripper_liquid"])
@@ -154,17 +155,19 @@ class Process:
         liq[CARB] -= dec
 
         # carbamate condenser and HP gas space. The gas space settles in seconds (shorter than a scan), so its
-        # balance gas_in = cond(p) + n_gas(p) / TAU_GAS is solved for p each scan (linear in p).
+        # balance gas_in = cond(p) + n_gas(p) / tau is solved for p each scan (linear in p). The gas leaves with the
+        # condensate, so its residence tau = TAU_GAS at design throughput and scales inversely with throughput.
         t_drum = tsat_water(self.p_drum)
         a = UA_COND / Q1                                   # kmol/s condensed per K
-        b = N_GAS0 / P.P_REACTOR / P.TAU_GAS               # kmol/s to the reactor per bar
+        thru = (mass(gas + ct_out) + nh3 * P.MW["NH3"]) / M_COND0
+        b = N_GAS0 / P.P_REACTOR / P.TAU_GAS * thru        # kmol/s to the reactor per bar
         c0 = a * (P.T_IN - P.DT_DP_COND * P.P_REACTOR - t_drum)
         self.p_syn = max((gas[CO2] - c0) / (a * P.DT_DP_COND + b), 0.0)
         cond = a * (P.T_IN + P.DT_DP_COND * (self.p_syn - P.P_REACTOR) - t_drum)
         if cond < 0:                                       # drum hotter than the condensing gas: nothing condenses
             cond, self.p_syn = 0.0, gas[CO2] / b
         t_cond = P.T_IN + P.DT_DP_COND * (self.p_syn - P.P_REACTOR)
-        self.n_gas = b * P.TAU_GAS * self.p_syn
+        self.n_gas = N_GAS0 * self.p_syn / P.P_REACTOR
         gas_to_rx = gas[CO2] - cond
         feed = gas + ct_out
         feed[NH3] += nh3 - 2 * cond

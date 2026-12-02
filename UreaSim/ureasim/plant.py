@@ -26,6 +26,7 @@ CONTROLLERS = {
     "TIC-701": dict(kc=2.0, ti=300.0, direct=False, sp=P.T_EVAP, op=50.0),
     "PIC-701": dict(kc=1.0, ti=60.0, direct=True, sp=round(1000 * P_EVAP0, 1), op=50.0),
 }
+CO2_TH0 = _O["co2_th"]   # t/h design CO2: AIC-201's output is an NH3/CO2 ratio trim, multiplied by FI-101 / CO2_TH0
 VALVES = {"PIC-100": "FV-101", "AIC-201": "FV-102", "PIC-201": "PV-401", "FIC-301": "FV-301", "LIC-301": "LV-301",
           "LIC-501": "LV-501", "FIC-502": "FV-502", "LIC-601": "LV-601", "TIC-701": "TV-701", "PIC-701": "PV-701"}
 
@@ -88,9 +89,10 @@ class Plant:
     def step(self):
         """Measure, control, actuate, advance the process. Returns the measured tag vector."""
         meas = self.inst.measure(self._true_values())
+        load = meas[self._idx["FI-101"]] / CO2_TH0                 # NH3 feedforward from the CO2 flow
         for k, c in self.ctl.items():
             c.update(meas[self._idx[f"{k}.PV"]], self.dt)
-            self.valves[k].update(c.op, self.dt)
+            self.valves[k].update(c.op * load if k == "AIC-201" else c.op, self.dt)
         self.proc.step(self._inputs(), self.dt)
         self.t += self.dt
         for k, c in self.ctl.items():

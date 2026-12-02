@@ -17,7 +17,7 @@ TAGS = [
     Tag("FV-102.POS", "NH3 valve position", "%", 0, 100, "valve", "IND", node=C),
     # HP synthesis
     *loop_tags("AIC-201", "Reactor outlet N/C ratio", "mol/mol", 2.5, 3.5, "analyzer", A,
-               "NH3 valve FV-102 demand", 300),
+               "NH3/CO2 ratio trim (x FI-101 to valve FV-102)", 300),
     *loop_tags("PIC-201", "Synthesis pressure", "barg", 100, 180, "pressure", A,
                "Condenser steam export valve PV-401 demand"),
     Tag("PV-401.POS", "Condenser steam export valve position", "%", 0, 100, "valve", "IND", node=A),

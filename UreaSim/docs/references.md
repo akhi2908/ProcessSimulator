@@ -41,7 +41,7 @@ Mavrovic 1971 equilibrium correlation (UreaKnowHow login); Inoue et al. 1972 (BC
 | P_DRUM 4.5 bar, P_LP 4 bar, MELT_WT 99.7 wt% | [SA02] p. 2 |
 | Latent heats H_FG_LP (4.5 bar), H_FG_HP (20 bar), H_FG_EV (140 degC) | IAPWS-IF97 steam tables |
 | Water vapour pressure (Antoine 3.55959, 643.748, -198.043; 379-573 K) | NIST Chemistry WebBook, water (Liu & Lindsay) |
-| Dynamic sizes and slopes: P_STEAM_HDR, P_HP_STEAM, DT_DP_COND, TAU_GAS, DRUM_TAU, STRIP_MAX, T_EVAP, T_EVAP_FEED, CP_SOL, EVAP_HOLD_KG, VAC_TAU, HOLD_S; ideal Raoult for melt water | **Assumed, no source** (ADR 0010) |
+| Dynamic sizes and slopes: P_STEAM_HDR, P_HP_STEAM, DT_DP_COND, TAU_GAS, DRUM_TAU, STRIP_MAX, T_EVAP, T_EVAP_FEED, CP_SOL, EVAP_HOLD_KG, VAC_TAU, HOLD_S; ideal Raoult for melt water | **Assumed, no source** (ADR 0010, 0012) |
 | CO2_PER_H2 0.25 mol/mol | Stoichiometry of steam reforming plus water-gas shift, CH4 + 2 H2O -> CO2 + 4 H2 (ADR 0011) |
 | P_CO2_HDR, P_CO2_VENT, TAU_CO2_HDR, NH3_STORE_CAP_T, NH3_STORE_T0 | **Assumed, no source** (ADR 0011) |
 | HC_RATIO 0.45, APPROACH 0.95, EA_DEHYD 60 kJ/mol, STRIP_EFF 0.80 | **Assumed, no source** (ADR 0009). Replace from Meessen 2014 or [OJ24] when read |

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Milestone 4: load-change dynamics. NH3 ratioed to the CO2 flow with AIC-201 as the ratio trim; the HP gas-space
+  residence scales with throughput. A ramp to 70 % load and back keeps N/C within 0.1 and the reactor outlet within
+  2 K; three days at design do not drift. ADR 0012. `test_dynamics.py` (slow).
 - Milestone 5: coupling to AmmoniaSim. CO2 (0.25 x makeup H2) into a suction header held by PIC-100 (replaces
   FIC-101); NH3 product into storage (LI-100). The AmmoniaSim demo's makeup cut cuts urea from 2,201 to 2,050 t/d
   and recovers. ADR 0011. `test_coupling.py`.
