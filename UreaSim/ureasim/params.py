@@ -76,3 +76,8 @@ P_CO2_VENT = 1.8                        # [ASM] bar a, header vent opens above t
 TAU_CO2_HDR = 60.0                      # [ASM] s, header pressure time constant at design
 NH3_STORE_CAP_T = 40000.0               # [ASM] t, NH3 storage capacity
 NH3_STORE_T0 = 15000.0                  # [ASM] t, NH3 in storage at the start of a run
+
+# --- Faults (milestone 6)
+CO2_COMP_MAX = 1.10                     # [ASM] CO2 compressor capacity / design flow (guide vanes fully open)
+BIURET_WT = 0.8                         # [ASM] wt% biuret in the melt at design (typical CO2-stripping melt)
+EA_BIURET = 100e3                       # [ASM] J/mol, biuret formation: rate about doubles per 10 K near 140 degC

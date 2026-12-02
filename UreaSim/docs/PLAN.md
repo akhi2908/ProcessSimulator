@@ -30,8 +30,9 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
 
 ## Faults (v0.1)
 1. HP stripper efficiency loss (tube fouling / poor liquid distribution).
-2. HP carbamate condenser fouling (less LP steam, cooler reactor, lower conversion).
-3. NH3 feed flowmeter bias (instrument fault: true N/C drifts while the DCS shows it on target).
+2. HP carbamate condenser fouling (lower drum pressure; once PV-401 saturates, higher synthesis pressure and a
+   hotter reactor, ADR 0013).
+3. NH3 feed flowmeter bias (instrument fault: the N/C trim AIC-201 hides it; FIC-102 reads high against CO2).
 4. CO2 compressor capacity loss.
 5. Biuret excursion from the evaporator (high temperature / long residence; visible in lab results).
 Plus the upstream AmmoniaSim event, operator actions and the core's data artifacts.
@@ -44,8 +45,8 @@ narrow v0.1 to the synthesis loop.
 ## Later
 - Stripper steam is a fixed flow (FIC-301), not ratioed to CO2, so the stripper is over-steamed at turndown
   (decomposition 0.98 at 70 % load against 0.80 at design). A steam/CO2 ratio would save HP steam.
-- Fault 3 (NH3 flowmeter bias) needs an NH3 flow loop: since milestone 4 the NH3 valve is ratioed to the CO2 flow
-  and trimmed by the N/C analyzer, so no NH3 flowmeter is in a control loop yet.
+- Biuret consumes urea and releases NH3 (2 urea -> biuret + NH3); not in the mass balance, and biuret forms only
+  in the evaporator.
 - Two-stage evaporation (one stage reaches the melt in v0.1).
 - HP loop simplifications (milestone 2): no inerts or passivation air, so the scrubber has no reactor vent to
   scrub; condenser duty counts carbamate formation only; no water stripped; no urea hydrolysis in the stripper.

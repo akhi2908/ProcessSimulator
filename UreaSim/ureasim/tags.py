@@ -13,11 +13,12 @@ TAGS = [
     Tag("FI-103", "CO2 vented from the suction header", "t/h", 0, 120, "flow", "IND", node=C),
     Tag("FI-104", "NH3 from the ammonia plant to storage", "t/h", 0, 120, "flow", "IND", node=C),
     Tag("LI-100", "NH3 storage inventory", "%", 0, 100, "level", "IND", node=C),
-    Tag("FI-102", "Fresh NH3 flow to the HP condenser", "t/h", 0, 120, "flow", "IND", node=C),
+    *loop_tags("FIC-102", "Fresh NH3 flow to the HP condenser", "t/h", 0, 120, "flow", C,
+               "NH3 valve FV-102 demand"),
     Tag("FV-102.POS", "NH3 valve position", "%", 0, 100, "valve", "IND", node=C),
     # HP synthesis
     *loop_tags("AIC-201", "Reactor outlet N/C ratio", "mol/mol", 2.5, 3.5, "analyzer", A,
-               "NH3/CO2 ratio trim (x FI-101 to valve FV-102)", 300),
+               "NH3/CO2 ratio trim (sets FIC-102.SP with FI-101)", 300),
     *loop_tags("PIC-201", "Synthesis pressure", "barg", 100, 180, "pressure", A,
                "Condenser steam export valve PV-401 demand"),
     Tag("PV-401.POS", "Condenser steam export valve position", "%", 0, 100, "valve", "IND", node=A),
@@ -44,6 +45,7 @@ TAGS = [
     Tag("FI-701", "LP steam to the evaporator", "t/h", 0, 100, "flow", "IND", node=B),
     Tag("FI-702", "Urea melt to finishing", "t/h", 0, 150, "flow", "IND", node=B),
     Tag("AI-701", "Urea melt concentration", "wt%", 95, 100, "analyzer", "IND", node=B, delay_s=120),
+    Tag("AI-702", "Urea melt biuret (lab)", "wt%", 0, 3, "lab", "IND", node=B, delay_s=5400),
 ]
 
 BY_NAME = {t.name: t for t in TAGS}

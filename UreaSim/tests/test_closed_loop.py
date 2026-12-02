@@ -5,7 +5,7 @@ from ureasim import params as P
 from ureasim.plant import CONTROLLERS, Plant
 from ureasim.tags import NAMES
 
-TOL = {"PIC-100": 0.02, "AIC-201": 0.01, "PIC-201": 0.5, "FIC-301": 0.5, "LIC-301": 2.0, "LIC-501": 2.0,
+TOL = {"PIC-100": 0.02, "AIC-201": 0.01, "FIC-102": 0.5, "PIC-201": 0.5, "FIC-301": 0.5, "LIC-301": 2.0, "LIC-501": 2.0,
        "FIC-502": 0.3, "LIC-601": 2.0, "TIC-701": 0.5, "PIC-701": 1.0}
 
 

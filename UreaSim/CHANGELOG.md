@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Milestone 6: the five faults (stripper efficiency loss, condenser fouling, NH3 flowmeter bias, CO2 compressor
+  capacity loss, biuret excursion) with root causes and evidence tags in the answer key. New NH3 flow loop FIC-102
+  (cascade from AIC-201), compressor capacity limit, evaporator biuret with a lab tag AI-702. ADR 0013.
+  `test_faults.py`.
 - Milestone 4: load-change dynamics. NH3 ratioed to the CO2 flow with AIC-201 as the ratio trim; the HP gas-space
   residence scales with throughput. A ramp to 70 % load and back keeps N/C within 0.1 and the reactor outlet within
   2 K; three days at design do not drift. ADR 0012. `test_dynamics.py` (slow).

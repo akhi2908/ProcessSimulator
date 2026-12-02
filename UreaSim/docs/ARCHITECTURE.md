@@ -3,7 +3,7 @@
 UreaSim is a unit on the shared core `plantsim` (PlantSimCore), like AmmoniaSim. The core supplies tags, control,
 instruments, disturbances, the scenario run loop and answer key, the historian, CLI, description builder and
 viewer. This repo holds the urea-specific parts: physics, plant wiring, tag list, fault types and HMI layouts.
-Milestones 1-5 deliver the plant, its control and dynamics, and the coupling (below); faults and the HMI follow
+Milestones 1-6 deliver the plant, its control and dynamics, the coupling and the faults (below); the HMI follows
 (docs/PLAN.md).
 
 ## Layers
@@ -36,10 +36,10 @@ flowchart LR
 - Feeds (ADR 0007, 0011): `Plant(seed, start_hour_local, streams=df)` reads the upstream run's makeup H2 (CO2 =
   0.25 x H2, into the compressor suction header under PIC-100) and NH3 product (into storage, LI-100) each minute;
   without `streams` the feeds are constant at design.
-- `ureasim/plant.py`: `Plant` = process + 10 PI loops (`CONTROLLERS`; NH3 valve ratioed to FI-101 with AIC-201
-  as the ratio trim, ADR 0012) + instruments + disturbances; `step()`,
+- `ureasim/plant.py`: `Plant` = process + 11 PI loops (`CONTROLLERS`; NH3 flow FIC-102 ratioed to FI-101 with
+  AIC-201 as the ratio trim, ADR 0012, 0013) + instruments + disturbances; `step()`,
   `set(tag, value)`, `apply_faults()`.
-- `ureasim/tags.py` (tag registry), `scenario.py` (fault types, empty until milestone 6), `describe.py`,
+- `ureasim/tags.py` (tag registry), `scenario.py` (the five fault types, ADR 0013; `Plant.apply_faults` maps them), `describe.py`,
   `unit.py` (`UNIT`), `cli.py` (`ureasim generate | replay | describe`).
 
 ## Interfaces (from PlantSimCore v0.2.0)

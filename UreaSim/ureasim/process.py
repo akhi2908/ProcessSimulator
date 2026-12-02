@@ -51,6 +51,11 @@ def x_water_melt(wt_pct):
     return w / (w + u)
 
 
+def biuret_wt(t_c, tau, tau0):
+    """wt% biuret in the melt: proportional to evaporator residence (low conversion), Arrhenius in temperature."""
+    return P.BIURET_WT * tau / tau0 * math.exp(-P.EA_BIURET / 8.314 * (1 / (t_c + 273.15) - 1 / (P.T_EVAP + 273.15)))
+
+
 def form_carbamate(n):
     xi = min(n[CO2], n[NH3] / 2)
     m = n.copy()
@@ -108,6 +113,11 @@ class Inputs:
     nh3_in_th: float = NH3_DESIGN_TH  # t/h NH3 product into storage
     steam_factor: float = 1.0
     vac_factor: float = 1.0
+    # faults (milestone 6): 1.0 is healthy
+    strip_factor: float = 1.0      # HP stripper decomposition per unit steam
+    cond_ua_factor: float = 1.0    # HP carbamate condenser UA
+    co2_cap_factor: float = 1.0    # CO2 compressor maximum capacity
+    evap_res_factor: float = 1.0   # evaporator melt residence
 
 
 class Process:
@@ -135,7 +145,8 @@ class Process:
     def step(self, u: Inputs, dt=P.DT):
         o = {}
         # feeds and recycle
-        co2 = FRESH_CO2 * u.co2_pos / 50 * u.co2_factor * self.p_co2 / P.P_CO2_HDR
+        cap = min(u.co2_pos / 50, P.CO2_COMP_MAX * u.co2_cap_factor)
+        co2 = FRESH_CO2 * cap * u.co2_factor * self.p_co2 / P.P_CO2_HDR
         vent = FRESH_CO2 * max(self.p_co2 - P.P_CO2_VENT, 0.0)          # full design flow at 1 bar over
         self.p_co2 = max(self.p_co2 + dt * (u.co2_avail - co2 - vent) / CO2_HDR_CAP, 0.05)
         nh3 = FRESH_NH3 * u.nh3_pos / 50 if self.nh3_store > 0 else 0.0
@@ -147,7 +158,7 @@ class Process:
         # HP stripper
         rx = self.rx_out
         q_strip = STEAM_STRIP * u.strip_steam_pos / 50 * P.H_FG_HP * u.steam_factor
-        dec = min(P.STRIP_DECOMP_SHARE * q_strip / Q1, P.STRIP_MAX * rx[CARB])
+        dec = min(P.STRIP_DECOMP_SHARE * q_strip / Q1 * u.strip_factor, P.STRIP_MAX * rx[CARB])
         gas = np.zeros(5)
         gas[NH3], gas[CO2] = rx[NH3] + 2 * dec, rx[CO2] + dec + co2
         liq = rx.copy()
@@ -158,7 +169,7 @@ class Process:
         # balance gas_in = cond(p) + n_gas(p) / tau is solved for p each scan (linear in p). The gas leaves with the
         # condensate, so its residence tau = TAU_GAS at design throughput and scales inversely with throughput.
         t_drum = tsat_water(self.p_drum)
-        a = UA_COND / Q1                                   # kmol/s condensed per K
+        a = UA_COND * u.cond_ua_factor / Q1                # kmol/s condensed per K
         thru = (mass(gas + ct_out) + nh3 * P.MW["NH3"]) / M_COND0
         b = N_GAS0 / P.P_REACTOR / P.TAU_GAS * thru        # kmol/s to the reactor per bar
         c0 = a * (P.T_IN - P.DT_DP_COND * P.P_REACTOR - t_drum)
@@ -212,6 +223,7 @@ class Process:
         q_evap = Q_EVAP0 * u.evap_steam_pos / 50
         self.t_evap += dt * (q_evap - m_ut * P.CP_SOL * (self.t_evap - P.T_EVAP_FEED)
                              - evap * P.MW["H2O"] * P.H_FG_EV) / (P.EVAP_HOLD_KG * P.CP_SOL)
+        tau_melt = P.EVAP_HOLD_KG * u.evap_res_factor / max(m_ut, 0.01 * M_UT0)
         vac = EVAP0 * P.MW["H2O"] * u.vac_pos / 50 * self.p_evap / P_EVAP0 * u.vac_factor
         self.p_evap = max(self.p_evap + dt * (evap * P.MW["H2O"] - vac) / VAC_CAP, 1e-4)
 
@@ -227,6 +239,7 @@ class Process:
             sl_th=m_sl * 3.6, carb_th=m_ct * 3.6, water_th=water * P.MW["H2O"] * 3.6, evap_feed_th=m_ut * 3.6,
             t_evap=self.t_evap, p_evap_mbar=1000 * self.p_evap, steam_evap_th=q_evap / P.H_FG_EV * 3.6,
             melt_th=(ut_out[UREA] * P.MW["UREA"] + melt_w * P.MW["H2O"]) * 3.6,
+            biuret_wt=biuret_wt(self.t_evap, tau_melt, P.EVAP_HOLD_KG / M_UT0),
             urea_td=ut_out[UREA] * P.MW["UREA"] * 86.4,
             melt_wt=100 * ut_out[UREA] * P.MW["UREA"] / max(ut_out[UREA] * P.MW["UREA"] + melt_w * P.MW["H2O"], 1e-12),
             level={k: 100 * v / HOLD_MAX[k] for k, v in self.hold.items()})
