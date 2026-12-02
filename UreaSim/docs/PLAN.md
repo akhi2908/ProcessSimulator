@@ -21,7 +21,8 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
 - [x] 5. Coupling: runs from an AmmoniaSim run's `key/site_streams.parquet` via `upstream:`; NH3 surplus to the
       storage tank; CO2 from the makeup H2 proxy (ADR 0007); the AmmoniaSim demo's makeup cut (days 14.5-15.2)
       propagates. `test_coupling.py` (2b39513)
-- [ ] 6. Faults move their evidence tags in the expected direction; answer key. `test_faults.py`
+- [x] 6. Faults move their evidence tags in the expected direction; answer key. `test_faults.py` (8c4ebe0;
+      NH3 flow loop FIC-102, compressor capacity limit, biuret and lab tag AI-702, ADR 0013)
 - [ ] 7. Description and HMI: generated PROCESS_DESCRIPTION.md (fixed physics template), DCS overview and P&ID
       layouts, Streamlit viewer through `plantsim.app.viewer`. `test_describe.py`, `test_dcs.py`, `test_pid.py`
 - [ ] 8. 30-day coupled demo: generates in under 10 min; no measured tag pinned at a range limit (as AmmoniaSim's
