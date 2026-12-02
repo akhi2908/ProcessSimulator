@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Core pin `plantsim` v0.3.0: `sites/demo.yaml` puts AmmoniaSim's and UreaSim's demo runs in one site historian
+  (`plantsim site-replay`) with a site viewer.
+
 ## 0.1.0 (2026-12-02, tag v0.1.0)
 - Milestone 9: PlantSimCore's CI runs UreaSim's fast and slow suites against every core commit, downstream of a
   freshly generated AmmoniaSim demo run.

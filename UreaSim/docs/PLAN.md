@@ -57,4 +57,3 @@ narrow v0.1 to the synthesis loop.
   cools to 183 degC at the top; real reactors rise along the length ([OG22] Fig. 1). Spread condensation over stages.
 - Granulation / prilling.
 - A urea exploration notebook (like AmmoniaSim's `notebooks/explore.ipynb`).
-- Merged site historian and a combined site viewer (AmmoniaSim + UreaSim in one store).

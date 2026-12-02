@@ -40,6 +40,13 @@ next to this repo:
 ```
 The answer key (`runs/demo/key/`) is for scoring; keep it away from the agent under test.
 
+Both demo runs in one site historian, tags prefixed `AMM:` and `UREA:` (PlantSimCore ADR 0006), and the site
+viewer (one plant's P&ID, DCS and physics at a time; trends across both):
+```
+.venv/bin/plantsim site-replay sites/demo.yaml --db runs/site.sqlite
+.venv/bin/streamlit run "$(.venv/bin/python -c 'import plantsim.app as a; print(a.__path__[0])')/site_viewer.py" -- --db runs/site.sqlite
+```
+
 ## Tests
 ```
 .venv/bin/pytest            # fast suite

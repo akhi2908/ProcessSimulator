@@ -1,0 +1,8 @@
+# The ammonia-urea site: AmmoniaSim's and UreaSim's 30-day demo runs in one live store (PlantSimCore ADR 0006).
+# Generate both runs first (README), then:
+#   plantsim site-replay sites/demo.yaml --db runs/site.sqlite
+#   streamlit run <plantsim>/app/site_viewer.py -- --db runs/site.sqlite
+name: Ammonia-urea site
+units:
+  - {prefix: AMM, title: Ammonia synthesis loop, run: ../../AmmoniaSim/runs/demo, app: ../../AmmoniaSim/app}
+  - {prefix: UREA, title: Urea synthesis and evaporation, run: ../runs/demo, app: ../app}

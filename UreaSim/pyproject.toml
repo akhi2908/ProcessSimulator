@@ -3,7 +3,7 @@ name = "ureasim"
 version = "0.1.0"
 description = "Urea plant simulator (CO2 stripping) that produces realistic plant historian data, downstream of AmmoniaSim"
 requires-python = ">=3.12"
-dependencies = ["plantsim @ git+https://github.com/akhi2908/PlantSimCore.git@v0.2.0", "numpy", "pandas", "pyarrow",
+dependencies = ["plantsim @ git+https://github.com/akhi2908/PlantSimCore.git@v0.3.0", "numpy", "pandas", "pyarrow",
                 "pyyaml", "streamlit"]
 
 [project.optional-dependencies]
