@@ -5,6 +5,8 @@ decomposition follows the steam duty) -> stripper bottom. The condenser condense
 carbamate; T_cond rises with synthesis pressure and T_drum is the saturation temperature of its steam drum, so the
 drum pressure sets the synthesis pressure. Uncondensed CO2 fills the HP gas space (ideal gas: pressure follows its
 inventory) and condenses in the reactor.
+Feeds: CO2 arrives in the compressor suction header (from AmmoniaSim's makeup H2, ADR 0007); the compressor flow
+scales with suction pressure and its capacity valve; above P_CO2_VENT the header vents. NH3 is drawn from storage.
 LP ([SA02] 4 bar): all remaining carbamate decomposes; the gas is condensed with process water into the carbamate
 tank, pumped back through the HP scrubber to the condenser. Urea solution tank -> one-stage vacuum evaporator; melt
 water follows Raoult's law (ideal urea-water, [ASM]).
@@ -81,6 +83,8 @@ P_EVAP0 = XW_MELT0 * psat_water(P.T_EVAP)                              # bar a
 EVAP0 = UT0[H2O] - UT0[UREA] * XW_MELT0 / (1 - XW_MELT0)              # kmol/s water evaporated
 Q_EVAP0 = M_UT0 * P.CP_SOL * (P.T_EVAP - P.T_EVAP_FEED) + EVAP0 * P.MW["H2O"] * P.H_FG_EV
 VAC_CAP = P.VAC_TAU * EVAP0 * P.MW["H2O"] / P_EVAP0                   # kg/bar
+CO2_HDR_CAP = P.TAU_CO2_HDR * FRESH_CO2 / P.P_CO2_HDR                  # kmol/bar
+NH3_DESIGN_TH = FRESH_NH3 * P.MW["NH3"] * 3.6                          # t/h
 HOLD_MAX = {"stripper": 2 * M_SL0 * P.HOLD_S["stripper"], "carbamate_tank": 2 * M_CT0 * P.HOLD_S["carbamate_tank"],
             "urea_tank": 2 * M_UT0 * P.HOLD_S["urea_tank"]}           # kg at 100 % level
 
@@ -98,7 +102,9 @@ class Inputs:
     urea_lv_pos: float = 50.0      # LV-601 evaporator feed
     evap_steam_pos: float = 50.0   # TV-701 evaporator steam
     vac_pos: float = 50.0          # PV-701 vacuum system
-    co2_factor: float = 1.0
+    co2_factor: float = 1.0        # compressor capacity
+    co2_avail: float = FRESH_CO2   # kmol/s CO2 arriving from the ammonia plant
+    nh3_in_th: float = NH3_DESIGN_TH  # t/h NH3 product into storage
     steam_factor: float = 1.0
     vac_factor: float = 1.0
 
@@ -122,13 +128,17 @@ class Process:
         self.ct_n = CT0 / M_CT0 * self.hold["carbamate_tank"]          # kmol
         self.ut_n = UT0 / M_UT0 * self.hold["urea_tank"]
         self.t_evap, self.p_evap = P.T_EVAP, P_EVAP0
+        self.p_co2, self.nh3_store = P.P_CO2_HDR, P.NH3_STORE_T0
         self.out = {}
 
     def step(self, u: Inputs, dt=P.DT):
         o = {}
         # feeds and recycle
-        co2 = FRESH_CO2 * u.co2_pos / 50 * u.co2_factor
-        nh3 = FRESH_NH3 * u.nh3_pos / 50
+        co2 = FRESH_CO2 * u.co2_pos / 50 * u.co2_factor * self.p_co2 / P.P_CO2_HDR
+        vent = FRESH_CO2 * max(self.p_co2 - P.P_CO2_VENT, 0.0)          # full design flow at 1 bar over
+        self.p_co2 = max(self.p_co2 + dt * (u.co2_avail - co2 - vent) / CO2_HDR_CAP, 0.05)
+        nh3 = FRESH_NH3 * u.nh3_pos / 50 if self.nh3_store > 0 else 0.0
+        self.nh3_store += dt / 3600 * (u.nh3_in_th - nh3 * P.MW["NH3"] * 3.6)
         m_ct = min(M_CT0 * u.carb_pump_pos / 50, self.hold["carbamate_tank"] / dt)
         ct_out = self.ct_n / mass(self.ct_n) * m_ct
         water = WATER0 * u.water_pos / 50
@@ -204,7 +214,9 @@ class Process:
 
         rx = self.rx_out
         o.update(
-            co2_th=co2 * P.MW["CO2"] * 3.6, nh3_th=nh3 * P.MW["NH3"] * 3.6,
+            co2_th=co2 * P.MW["CO2"] * 3.6, nh3_th=nh3 * P.MW["NH3"] * 3.6, p_co2=self.p_co2,
+            co2_avail_th=u.co2_avail * P.MW["CO2"] * 3.6, co2_vent_th=vent * P.MW["CO2"] * 3.6,
+            nh3_in_th=u.nh3_in_th, nh3_store_pct=100 * self.nh3_store / P.NH3_STORE_CAP_T,
             nc=(rx[NH3] + 2 * rx[CARB] + 2 * rx[UREA]) / (rx[CO2] + rx[CARB] + rx[UREA]),
             conversion=rx[UREA] / (rx[CO2] + rx[CARB] + rx[UREA]),
             p_syn=self.p_syn, t_cond=t_cond, t_rx=list(self.st_t), p_drum=self.p_drum, t_drum=t_drum,

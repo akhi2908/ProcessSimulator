@@ -32,6 +32,9 @@ flowchart LR
 - `ureasim/loop.py`: HP loop `solve(load) -> dict of streams and duties`; stripper, scrubber, condenser; the LP
   section is a boundary stream (`lp_return`); the design steady state the dynamic plant starts from.
 - `ureasim/process.py`: dynamic process, `Process.step(Inputs, dt)`; HP gas space solved algebraically (ADR 0010).
+- Feeds (ADR 0007, 0011): `Plant(seed, start_hour_local, streams=df)` reads the upstream run's makeup H2 (CO2 =
+  0.25 x H2, into the compressor suction header under PIC-100) and NH3 product (into storage, LI-100) each minute;
+  without `streams` the feeds are constant at design.
 - `ureasim/plant.py`: `Plant` = process + 10 PI loops (`CONTROLLERS`) + instruments + disturbances; `step()`,
   `set(tag, value)`, `apply_faults()`.
 - `ureasim/tags.py` (tag registry), `scenario.py` (fault types, empty until milestone 6), `describe.py`,

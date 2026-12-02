@@ -21,6 +21,8 @@ next to this repo and run `.venv/bin/pip install -e ../PlantSimCore` afterwards.
 .venv/bin/ureasim generate scenarios/baseline.yaml --out runs/baseline
 .venv/bin/ureasim --help
 ```
+To run downstream of an AmmoniaSim run, add `upstream: <path to its run folder>` to the scenario (same start,
+at most the same number of days). Its makeup H2 sets the CO2 and its NH3 product fills storage.
 
 ## Tests
 ```

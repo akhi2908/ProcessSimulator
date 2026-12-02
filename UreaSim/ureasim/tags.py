@@ -5,8 +5,14 @@ A, B, C = "NODE-A", "NODE-B", "NODE-C"   # A HP synthesis, B LP and evaporation,
 
 TAGS = [
     # feeds
-    *loop_tags("FIC-101", "Fresh CO2 flow to the HP stripper", "t/h", 0, 120, "flow", C, "CO2 valve FV-101 demand"),
-    Tag("FV-101.POS", "CO2 valve position", "%", 0, 100, "valve", "IND", node=C),
+    Tag("FI-100", "CO2 from the ammonia plant", "t/h", 0, 120, "flow", "IND", node=C),
+    *loop_tags("PIC-100", "CO2 compressor suction pressure", "barg", 0, 1.5, "pressure", C,
+               "CO2 compressor capacity FV-101 demand"),
+    Tag("FV-101.POS", "CO2 compressor capacity (guide vanes)", "%", 0, 100, "valve", "IND", node=C),
+    Tag("FI-101", "Fresh CO2 to the HP stripper", "t/h", 0, 120, "flow", "IND", node=C),
+    Tag("FI-103", "CO2 vented from the suction header", "t/h", 0, 120, "flow", "IND", node=C),
+    Tag("FI-104", "NH3 from the ammonia plant to storage", "t/h", 0, 120, "flow", "IND", node=C),
+    Tag("LI-100", "NH3 storage inventory", "%", 0, 100, "level", "IND", node=C),
     Tag("FI-102", "Fresh NH3 flow to the HP condenser", "t/h", 0, 120, "flow", "IND", node=C),
     Tag("FV-102.POS", "NH3 valve position", "%", 0, 100, "valve", "IND", node=C),
     # HP synthesis

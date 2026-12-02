@@ -67,3 +67,12 @@ CP_SOL = 2.5e3                          # [ASM] J/kg.K, urea solution and melt
 EVAP_HOLD_KG = 5000.0                   # [ASM] kg, evaporator liquid holdup
 VAC_TAU = 30.0                          # [ASM] s, evaporator pressure time constant at design
 HOLD_S = {"stripper": 600.0, "carbamate_tank": 1800.0, "urea_tank": 1800.0}  # [ASM] s of design flow at 50 % level
+
+# --- Feeds from AmmoniaSim (milestone 5, ADR 0007 / 0011)
+CO2_PER_H2 = 0.25                       # mol CO2 per mol makeup H2: CH4 + 2 H2O -> CO2 + 4 H2 (steam reforming plus
+                                        # water-gas shift), the stoichiometric minimum for a natural-gas front end
+P_CO2_HDR = 1.5                         # [ASM] bar a, CO2 compressor suction header
+P_CO2_VENT = 1.8                        # [ASM] bar a, header vent opens above this
+TAU_CO2_HDR = 60.0                      # [ASM] s, header pressure time constant at design
+NH3_STORE_CAP_T = 40000.0               # [ASM] t, NH3 storage capacity
+NH3_STORE_T0 = 15000.0                  # [ASM] t, NH3 in storage at the start of a run

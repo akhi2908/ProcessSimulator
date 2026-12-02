@@ -15,7 +15,7 @@ _O = _D.out   # design operating point, for setpoints
 
 # Controller tuning: kc in % per engineering unit, ti in s. Every valve gives its design flow at 50 %.
 CONTROLLERS = {
-    "FIC-101": dict(kc=0.3, ti=15.0, direct=False, sp=round(_O["co2_th"], 1), op=50.0),
+    "PIC-100": dict(kc=40.0, ti=60.0, direct=True, sp=round(P.P_CO2_HDR - 1.013, 3), op=50.0),
     "AIC-201": dict(kc=25.0, ti=4000.0, direct=False, sp=P.NC_RATIO, op=50.0),
     "PIC-201": dict(kc=2.0, ti=120.0, direct=True, sp=round(P.P_REACTOR - 1.013, 1), op=50.0),
     "FIC-301": dict(kc=0.3, ti=15.0, direct=False, sp=round(_O["steam_strip_th"], 1), op=50.0),
@@ -26,13 +26,17 @@ CONTROLLERS = {
     "TIC-701": dict(kc=2.0, ti=300.0, direct=False, sp=P.T_EVAP, op=50.0),
     "PIC-701": dict(kc=1.0, ti=60.0, direct=True, sp=round(1000 * P_EVAP0, 1), op=50.0),
 }
-VALVES = {"FIC-101": "FV-101", "AIC-201": "FV-102", "PIC-201": "PV-401", "FIC-301": "FV-301", "LIC-301": "LV-301",
+VALVES = {"PIC-100": "FV-101", "AIC-201": "FV-102", "PIC-201": "PV-401", "FIC-301": "FV-301", "LIC-301": "LV-301",
           "LIC-501": "LV-501", "FIC-502": "FV-502", "LIC-601": "LV-601", "TIC-701": "TV-701", "PIC-701": "PV-701"}
 
 
 class Plant:
-    def __init__(self, seed=0, start_hour_local=0.0, dt=P.DT):
+    def __init__(self, seed=0, start_hour_local=0.0, dt=P.DT, streams=None):
+        """streams: the upstream AmmoniaSim run's true streams, one row per minute (plantsim.streams.read). Without
+        them the feeds are constant at design."""
         self.dt = dt
+        self.up = None if streams is None else (streams["makeup_h2_kmol_h"].to_numpy(),
+                                                streams["nh3_product_t_h"].to_numpy())
         self.rng = np.random.default_rng(seed)
         self.proc = Process()
         self.ctl = {k: PI(k, **v) for k, v in CONTROLLERS.items()}
@@ -50,7 +54,11 @@ class Plant:
 
     def _inputs(self):
         pos = {k: v.pos for k, v in self.valves.items()}
-        return Inputs(co2_pos=pos["FIC-101"], nh3_pos=pos["AIC-201"], drum_pos=pos["PIC-201"],
+        feeds = {}
+        if self.up is not None:
+            i = min(int(self.t // 60), len(self.up[0]) - 1)
+            feeds = dict(co2_avail=P.CO2_PER_H2 * self.up[0][i] / 3600, nh3_in_th=self.up[1][i])
+        return Inputs(**feeds, co2_pos=pos["PIC-100"], nh3_pos=pos["AIC-201"], drum_pos=pos["PIC-201"],
                       strip_steam_pos=pos["FIC-301"], strip_lv_pos=pos["LIC-301"], carb_pump_pos=pos["LIC-501"],
                       water_pos=pos["FIC-502"], urea_lv_pos=pos["LIC-601"], evap_steam_pos=pos["TIC-701"],
                       vac_pos=pos["PIC-701"], co2_factor=1 + self.dist["co2"](),
@@ -60,7 +68,8 @@ class Plant:
         o = self.proc.out
         lv = o["level"]
         v = {
-            "FIC-101.PV": o["co2_th"], "FI-102": o["nh3_th"], "AIC-201.PV": o["nc"], "PIC-201.PV": o["p_syn"] - 1.013,
+            "FI-100": o["co2_avail_th"], "PIC-100.PV": o["p_co2"] - 1.013, "FI-101": o["co2_th"],
+            "FI-103": o["co2_vent_th"], "FI-104": o["nh3_in_th"], "LI-100": o["nh3_store_pct"], "FI-102": o["nh3_th"], "AIC-201.PV": o["nc"], "PIC-201.PV": o["p_syn"] - 1.013,
             "TI-200": o["t_cond"], "TI-201": o["t_rx"][0], "TI-202": o["t_rx"][1], "TI-203": o["t_rx"][2],
             "PI-401": o["p_drum"] - 1.013, "TI-401": o["t_drum"], "FI-401": o["steam_lp_th"],
             "FIC-301.PV": o["steam_strip_th"], "LIC-301.PV": lv["stripper"], "FI-301": o["sl_th"],

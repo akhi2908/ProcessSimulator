@@ -41,6 +41,7 @@ usable tabulated data can be obtained, fall back to textbook equilibrium data wi
 narrow v0.1 to the synthesis loop.
 
 ## Later
+- Milestone 4 (dynamics tests) was skipped for milestone 5 on request; still open.
 - Dynamics found in milestone 3, for milestone 4: stripper steam is a fixed flow, not ratioed to load, so at
   90 % load the reactor outlet runs ~3 K hotter; on a 10 % CO2 cut, N/C peaks at 3.13 before AIC-201 recovers it.
 - Two-stage evaporation (one stage reaches the melt in v0.1).
