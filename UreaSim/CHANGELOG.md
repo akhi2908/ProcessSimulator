@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Milestone 8: 30-day coupled demo (`scenarios/demo.yaml`) downstream of AmmoniaSim's demo: the five faults, four
+  operator-action distractors, node outages, stuck tags and spikes. Generates in about 30 s; no measured tag pinned
+  at a range limit. `test_runtime.py` (slow).
 - Milestone 7: process physics text (`templates/process_physics.md`) and a fuller design basis in the generated
   `PROCESS_DESCRIPTION.md`; urea DCS overview (`app/dcs.py`), P&ID (`app/pid.py`) and the Streamlit viewer
   (`app/viewer.py`). `test_describe.py`, `test_dcs.py`, `test_pid.py`, `test_viewer.py`.

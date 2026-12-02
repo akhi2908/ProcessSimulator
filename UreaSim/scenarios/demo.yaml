@@ -1,0 +1,32 @@
+# 30-day coupled demo, downstream of AmmoniaSim's demo run (generate that first; see README). The first 8 days are
+# normal; then the five faults, four operator-action distractors and data artifacts. The ammonia plant's makeup cut
+# (days 14.5-15.2) reaches this plant through the upstream streams as a CO2 cut.
+name: demo
+start: 2025-06-01T00:00:00Z
+days: 30
+seed: 43
+utc_offset_hours: 3
+upstream: ../../AmmoniaSim/runs/demo
+faults:
+  - {type: stripper_efficiency_loss, start_day: 8.50, end_day: 11.00, ramp_hours: 24, magnitude: 0.3}
+  - {type: nh3_flowmeter_bias, start_day: 12.00, end_day: 14.00, ramp_hours: 2, magnitude: 5.0}
+  - {type: condenser_fouling, start_day: 17.00, end_day: 22.00, ramp_hours: 72, magnitude: 0.3}
+  - {type: co2_compressor_capacity, start_day: 23.50, end_day: 24.30, ramp_hours: 1, magnitude: 0.3}
+  - {type: biuret_excursion, start_day: 26.00, end_day: 28.50, ramp_hours: 6, magnitude: 1.0}
+actions:
+  - {day: 6.20, tag: FIC-301.SP, value: 70.0, note: stripper steam raised}
+  - {day: 6.80, tag: FIC-301.SP, value: 67.2, note: stripper steam back to normal}
+  - {day: 16.00, tag: TIC-701.SP, value: 141.0, note: evaporator temperature setpoint raised}
+  - {day: 16.60, tag: TIC-701.SP, value: 140.0, note: evaporator temperature setpoint restored}
+  - {day: 20.30, tag: LIC-601.MODE, value: 0, note: urea solution tank level controller to MAN}
+  - {day: 20.40, tag: LIC-601.MODE, value: 1, note: urea solution tank level controller back to AUTO}
+  - {day: 25.00, tag: PIC-201.SP, value: 140.0, note: synthesis pressure setpoint raised}
+  - {day: 25.50, tag: PIC-201.SP, value: 139.0, note: synthesis pressure setpoint restored}
+outages:
+  - {node: NODE-A, day: 5.30, minutes: 40}
+  - {node: NODE-B, day: 13.20, minutes: 30}
+  - {node: NODE-C, day: 21.70, minutes: 60}
+stuck:
+  - {tag: TI-202, day: 9.50, minutes: 300}
+  - {tag: AI-701, day: 19.00, minutes: 180}
+spikes_per_day: 1.0

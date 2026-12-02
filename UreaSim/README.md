@@ -6,7 +6,7 @@ agents. Built on the shared core [PlantSimCore](https://github.com/akhi2908/Plan
 plant or licensor's design.
 
 **Status: in progress.** The plant, its control, the coupling to AmmoniaSim, five faults, the process
-description and the viewer work; the 30-day coupled demo follows. See `docs/PLAN.md`.
+description, the viewer and a 30-day coupled demo work. See `docs/PLAN.md`.
 
 ## Setup
 ```
@@ -31,9 +31,18 @@ Watch a run in the viewer (P&ID, DCS overview, trends and the physics):
 To run downstream of an AmmoniaSim run, add `upstream: <path to its run folder>` to the scenario (same start,
 at most the same number of days). Its makeup H2 sets the CO2 and its NH3 product fills storage.
 
+The 30-day demo (five faults, operator actions, data artifacts) runs downstream of AmmoniaSim's demo, checked out
+next to this repo:
+```
+(cd ../AmmoniaSim && .venv/bin/ammsim generate scenarios/demo.yaml --out runs/demo)
+.venv/bin/ureasim generate scenarios/demo.yaml --out runs/demo
+```
+The answer key (`runs/demo/key/`) is for scoring; keep it away from the agent under test.
+
 ## Tests
 ```
-.venv/bin/pytest
+.venv/bin/pytest            # fast suite
+.venv/bin/pytest -m slow    # dynamics, coupling and the 30-day demo (needs AmmoniaSim's demo run)
 ```
 GitHub Actions (`.github/workflows/ci.yml`) runs the suite on every push to main and pull request.
 
