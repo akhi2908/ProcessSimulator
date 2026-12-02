@@ -17,9 +17,9 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
       steam, LP steam drum, levels, vacuum); 24 h holds every setpoint. `UNIT` defined; `ureasim --help` runs.
       `test_closed_loop.py` (b45afd4)
 - [ ] 4. Dynamics: realistic response to a load change; stable at design and at turndown. `test_dynamics.py` (slow)
-- [ ] 5. Coupling: runs from an AmmoniaSim run's `key/site_streams.parquet` via `upstream:`; NH3 surplus to the
+- [x] 5. Coupling: runs from an AmmoniaSim run's `key/site_streams.parquet` via `upstream:`; NH3 surplus to the
       storage tank; CO2 from the makeup H2 proxy (ADR 0007); the AmmoniaSim demo's makeup cut (days 14.5-15.2)
-      propagates. `test_coupling.py`
+      propagates. `test_coupling.py` (2b39513)
 - [ ] 6. Faults move their evidence tags in the expected direction; answer key. `test_faults.py`
 - [ ] 7. Description and HMI: generated PROCESS_DESCRIPTION.md (fixed physics template), DCS overview and P&ID
       layouts, Streamlit viewer through `plantsim.app.viewer`. `test_describe.py`, `test_dcs.py`, `test_pid.py`
