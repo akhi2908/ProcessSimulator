@@ -1,0 +1,6 @@
+# Two days of normal operation, no faults or artifacts. A quick smoke run.
+name: baseline
+start: 2025-06-01T00:00:00Z
+days: 2
+seed: 7
+utc_offset_hours: 3

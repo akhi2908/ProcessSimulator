@@ -45,3 +45,25 @@ CP_LIQ = 1.58 * 4186.8                  # J/kg.K, 1.58 Btu/lb.F reactor-effluent
 # --- HP stripper, carbamate condenser, scrubber
 STRIP_EFF = 0.80                        # [ASM] share of reactor-outlet carbamate decomposed in the HP stripper
 STRIP_DECOMP_SHARE = 0.75               # [SA02] share of stripper heat consumed by carbamate decomposition
+
+# --- Dynamic plant (milestone 3). [IF97] = IAPWS-IF97 steam tables; [NIST] = NIST WebBook water Antoine
+#     constants (Liu & Lindsay, 379-573 K). Sizes and time constants are [ASM]: no open source.
+DT = 10.0                               # s, DCS scan and integration step
+P_DRUM = 4.5                            # bar a, condenser steam drum ([SA02] "4.5 bar steam"; absolute is [ASM])
+P_STEAM_HDR = 3.5                       # [ASM] bar a, LP steam header the drum exports to
+H_FG_LP = 2.12e6                        # J/kg, latent heat at 4.5 bar [IF97]
+P_HP_STEAM = 20.0                       # [ASM] bar a, stripper heating steam
+H_FG_HP = 1.89e6                        # J/kg, latent heat at 20 bar [IF97]
+DT_DP_COND = 1.0                        # [ASM] K/bar, rise of the carbamate condensing temperature with pressure
+TAU_GAS = 60.0                          # [ASM] s, residence of uncondensed gas in the HP gas space
+DRUM_TAU = 60.0                         # [ASM] s, steam drum pressure time constant at design
+STRIP_MAX = 0.98                        # [ASM] largest share of carbamate the stripper can decompose
+P_LP = 4.0                              # bar, LP decomposition [SA02]
+MELT_WT = 99.7                          # wt% urea in the melt [SA02]
+T_EVAP = 140.0                          # [ASM] degC, final evaporator
+T_EVAP_FEED = 130.0                     # [ASM] degC, urea solution to the evaporator
+H_FG_EV = 2.145e6                       # J/kg, water latent heat at 140 degC [IF97]
+CP_SOL = 2.5e3                          # [ASM] J/kg.K, urea solution and melt
+EVAP_HOLD_KG = 5000.0                   # [ASM] kg, evaporator liquid holdup
+VAC_TAU = 30.0                          # [ASM] s, evaporator pressure time constant at design
+HOLD_S = {"stripper": 600.0, "carbamate_tank": 1800.0, "urea_tank": 1800.0}  # [ASM] s of design flow at 50 % level

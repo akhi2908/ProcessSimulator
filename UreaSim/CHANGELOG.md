@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Milestone 3: dynamic plant (`process.py`, `plant.py`, `tags.py`) with 10 PI loops, LP section and vacuum
+  evaporator to a 99.7 % melt; `UNIT` and the `ureasim` CLI (generate, replay, describe). ADR 0010.
+  `test_closed_loop.py`, `test_cli.py`.
 - Milestone 2: HP loop steady state (`loop.py`): stripper, scrubber and carbamate condenser around the reactor;
   converges at 70-110 % load; atom balances close. One more assumed value (stripper efficiency). `test_loop.py`,
   `test_balances.py`.

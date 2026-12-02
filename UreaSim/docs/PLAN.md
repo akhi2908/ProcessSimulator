@@ -41,6 +41,9 @@ usable tabulated data can be obtained, fall back to textbook equilibrium data wi
 narrow v0.1 to the synthesis loop.
 
 ## Later
+- Dynamics found in milestone 3, for milestone 4: stripper steam is a fixed flow, not ratioed to load, so at
+  90 % load the reactor outlet runs ~3 K hotter; on a 10 % CO2 cut, N/C peaks at 3.13 before AIC-201 recovers it.
+- Two-stage evaporation (one stage reaches the melt in v0.1).
 - HP loop simplifications (milestone 2): no inerts or passivation air, so the scrubber has no reactor vent to
   scrub; condenser duty counts carbamate formation only; no water stripped; no urea hydrolysis in the stripper.
 - Replace the three [ASM] reactor values (ADR 0009) from Meessen 2014 / [OJ24] when the PDFs are available.

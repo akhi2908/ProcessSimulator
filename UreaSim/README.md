@@ -5,7 +5,8 @@ Simulated plant-historian data from a generic urea plant (CO2 stripping), downst
 agents. Built on the shared core [PlantSimCore](https://github.com/akhi2908/PlantSimCore). Not modelled on any real
 plant or licensor's design.
 
-**Status: scaffold.** The model is being built milestone by milestone; see `docs/PLAN.md`.
+**Status: in progress.** The plant runs and its control loops hold setpoints; coupling to AmmoniaSim, faults and
+the HMI follow. See `docs/PLAN.md`.
 
 ## Setup
 ```
@@ -14,6 +15,12 @@ python3 -m venv .venv
 ```
 This installs `plantsim` from the tag pinned in `pyproject.toml`. When changing the core as well, check it out
 next to this repo and run `.venv/bin/pip install -e ../PlantSimCore` afterwards.
+
+## Run
+```
+.venv/bin/ureasim generate scenarios/baseline.yaml --out runs/baseline
+.venv/bin/ureasim --help
+```
 
 ## Tests
 ```

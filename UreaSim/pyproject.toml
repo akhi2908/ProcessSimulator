@@ -9,6 +9,9 @@ dependencies = ["plantsim @ git+https://github.com/akhi2908/PlantSimCore.git@v0.
 [project.optional-dependencies]
 test = ["pytest"]
 
+[project.scripts]
+ureasim = "ureasim.cli:main"
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

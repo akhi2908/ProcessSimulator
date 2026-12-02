@@ -1,9 +1,9 @@
-# Architecture (planned)
+# Architecture
 
 UreaSim is a unit on the shared core `plantsim` (PlantSimCore), like AmmoniaSim. The core supplies tags, control,
 instruments, disturbances, the scenario run loop and answer key, the historian, CLI, description builder and
 viewer. This repo holds the urea-specific parts: physics, plant wiring, tag list, fault types and HMI layouts.
-Nothing below the scaffold exists yet; each box is delivered by a milestone in docs/PLAN.md.
+Milestones 1-3 deliver the plant and its control (below); coupling, faults and the HMI follow (docs/PLAN.md).
 
 ## Layers
 ```mermaid
@@ -30,7 +30,12 @@ flowchart LR
   `driving_force(n, t)`.
 - `ureasim/reactor.py`: steady-state reactor `run(feed, t_in) -> (outlet kmol/s, stage temperatures)`, `design_feed()`.
 - `ureasim/loop.py`: HP loop `solve(load) -> dict of streams and duties`; stripper, scrubber, condenser; the LP
-  section is a boundary stream (`lp_return`) until milestone 3.
+  section is a boundary stream (`lp_return`); the design steady state the dynamic plant starts from.
+- `ureasim/process.py`: dynamic process, `Process.step(Inputs, dt)`; HP gas space solved algebraically (ADR 0010).
+- `ureasim/plant.py`: `Plant` = process + 10 PI loops (`CONTROLLERS`) + instruments + disturbances; `step()`,
+  `set(tag, value)`, `apply_faults()`.
+- `ureasim/tags.py` (tag registry), `scenario.py` (fault types, empty until milestone 6), `describe.py`,
+  `unit.py` (`UNIT`), `cli.py` (`ureasim generate | replay | describe`).
 
 ## Interfaces (from PlantSimCore v0.2.0)
 - `UNIT` (`plantsim.unit.Unit`): name `ureasim`, tags, faults, dt, `make_plant`, `describe`.
