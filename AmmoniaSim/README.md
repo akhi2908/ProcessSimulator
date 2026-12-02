@@ -6,12 +6,10 @@ analysis and other process agents. Inspired by the HistorianRCA benchmark. Not m
 ## Setup
 ```
 python3 -m venv .venv
-.venv/bin/pip install -e ".[test]"
+.venv/bin/pip install -e ../PlantSimCore -e ".[test]"
 ```
-This installs the shared core `plantsim` (control, instruments, historian, CLI, viewer) from
-[PlantSimCore](https://github.com/akhi2908/PlantSimCore) at the tag pinned in `pyproject.toml`. When changing the
-core as well, check it out next to this repo and run `.venv/bin/pip install -e ../PlantSimCore` afterwards; that
-editable copy replaces the pinned one until you reinstall.
+This installs the shared core `plantsim`
+(control, instruments, historian, CLI, viewer) from [`../PlantSimCore`](../PlantSimCore) in this repo, editable.
 
 ## Use
 ```
@@ -48,8 +46,8 @@ YAML with `days`, `seed`, `faults` (types in `ammsim/scenario.py: FAULTS`), `act
 .venv/bin/pytest -m slow    # limit cycle and 30-day runtime (~6 min); run before ticking a milestone
 .venv/bin/pytest --update-golden tests/test_determinism.py   # after an intentional physics change
 ```
-GitHub Actions (`.github/workflows/ci.yml`) installs from the pinned core tag and runs the fast and slow suites on
-every push to main and pull request. PlantSimCore's CI also runs them against each core change.
+GitHub Actions (`.github/workflows/ci.yml` at the repo root) runs the fast and slow suites, with the core from the
+same commit, on every push to main and pull request.
 
 ## Docs
 `docs/ARCHITECTURE.md`, `docs/PLAN.md` (milestones and status), `docs/references.md` (sources for every value),

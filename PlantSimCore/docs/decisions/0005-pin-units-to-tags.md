@@ -8,3 +8,5 @@ it was tested with.
 ../PlantSimCore` in the unit's venv still overrides the pin, and `scripts/test_units.sh` is unchanged.
 **Consequences.** A unit installs from its own clone and each unit commit names its core. A core change reaches a
 unit only through a new tag and a pin bump in that unit. Refines 0002; the repos stay separate.
+
+**Superseded by 0007** (one repository).

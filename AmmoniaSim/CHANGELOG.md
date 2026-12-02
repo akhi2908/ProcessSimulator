@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Moved into the ProcessSimulator repo (PlantSimCore ADR 0007): depends on `plantsim>=0.3,<0.4` from
+  `../PlantSimCore` (was the v0.1.1 tag); CI runs from the repo root.
 - CI (GitHub Actions): fast and slow suites, installing the core from the pinned tag.
 - Core pin bumped to `plantsim` v0.1.1 (fixes `ammsim replay` failing with "disk I/O error" over a store a
   viewer still holds open).

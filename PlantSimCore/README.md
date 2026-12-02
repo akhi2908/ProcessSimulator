@@ -22,21 +22,20 @@ physics, plant wiring, tag list, fault types and HMI layouts; the core supplies 
 python3 -m venv .venv
 .venv/bin/pip install -e ".[test]"
 ```
-Units pin a release tag in their pyproject (ADR 0005):
-`plantsim @ git+https://github.com/akhi2908/PlantSimCore.git@v0.1.0`. While changing the core, install it
-editable into the unit's venv instead: `pip install -e ../PlantSimCore`.
+The units live next to this folder in the ProcessSimulator repo (ADR 0007), depend on `plantsim>=0.3,<0.4` and
+install this folder editable into their venvs: `pip install -e ../PlantSimCore -e ".[test]"` from the unit folder.
 
 Release: set `version` in pyproject, update CHANGELOG, run `scripts/test_units.sh`, commit, then
-`git tag vX.Y.Z && git push origin vX.Y.Z`, and bump the pin in each unit.
+`git tag plantsim-vX.Y.Z && git push origin plantsim-vX.Y.Z`.
 
 ## Tests
 ```
 .venv/bin/pytest              # core suite on a toy one-tank unit (~10 s)
-scripts/test_units.sh         # every sibling unit's fast suite against this working copy; run before any core commit
+scripts/test_units.sh         # every unit's fast suite against this working copy; run before any core commit
 scripts/test_units.sh -m slow # their slow suites
 ```
-GitHub Actions (`.github/workflows/ci.yml`) runs the core suite, and AmmoniaSim's fast and slow suites against
-the pushed core through `test_units.sh`, on every push to main, tag and pull request.
+GitHub Actions (`.github/workflows/ci.yml` at the repo root) runs the core suite, and every unit's fast and slow
+suites against the core in the same commit through `test_units.sh`, on every push to main, tag and pull request.
 
 ## Writing a unit
 See `tests/toyunit.py` for the smallest complete example, and `docs/ARCHITECTURE.md` for the contract.

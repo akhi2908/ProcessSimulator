@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Moved into the ProcessSimulator repo (PlantSimCore ADR 0007): depends on `plantsim>=0.3,<0.4` from
+  `../PlantSimCore`; CI runs from the repo root; release tags are now `ureasim-vX.Y.Z`.
 - Core pin `plantsim` v0.3.0: `sites/demo.yaml` puts AmmoniaSim's and UreaSim's demo runs in one site historian
   (`plantsim site-replay`) with a site viewer.
 

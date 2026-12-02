@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["*-v*"]
   pull_request:
   workflow_dispatch:
 
@@ -15,34 +15,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
-      - run: pip install -e ".[test]"
-      - run: pytest
+      - run: pip install -e "./PlantSimCore[test]"
+      - run: cd PlantSimCore && pytest
 
   units:
-    # Every sibling unit's suites against this core commit, as scripts/test_units.sh does locally (ADR 0002, 0005).
-    # UreaSim runs downstream of AmmoniaSim's demo run, so its slow suite checks the coupling end to end.
+    # Every unit's suites against the core in the same commit (PlantSimCore ADR 0007). UreaSim runs downstream of
+    # AmmoniaSim's demo run, so its slow suite checks the coupling end to end.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: PlantSimCore
-      - uses: actions/checkout@v4
-        with:
-          repository: akhi2908/AmmoniaSim
-          path: AmmoniaSim
-      - uses: actions/checkout@v4
-        with:
-          repository: akhi2908/UreaSim
-          path: UreaSim
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
-      - name: Unit venvs with this core installed editable over their pins
+      - name: Unit venvs, each with the core from this commit
         run: |
           for u in AmmoniaSim UreaSim; do
             python -m venv $u/.venv
-            $u/.venv/bin/pip install -e "./$u[test]"
-            $u/.venv/bin/pip install -e ./PlantSimCore
+            $u/.venv/bin/pip install -e ./PlantSimCore -e "./${u}[test]"
           done
       - run: sh PlantSimCore/scripts/test_units.sh
       - name: AmmoniaSim demo run, the upstream for UreaSim's coupled slow tests

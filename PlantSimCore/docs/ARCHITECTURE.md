@@ -69,8 +69,8 @@ Only in `key/`. The replay store holds points, tags and the clock; the `Historia
 caps every read at `now()`. Agents get the run folder without `key/`, or only the store.
 
 ## Versioning
-Semver. Units declare `plantsim>=0.1,<0.2`. An interface change bumps the minor version and updates every unit
-in the same session; `scripts/test_units.sh` must pass before a core commit.
+Semver. Units declare `plantsim>=0.3,<0.4` and use the core from the same checkout (ADR 0007). An interface
+change bumps the minor version and updates every unit in the same commit; `scripts/test_units.sh` must pass before a core commit.
 
 ## Site historian (ADR 0006)
 `plantsim.site.replay(site.yaml, db)` reads each unit's `historian.parquet`, `tags.csv` and

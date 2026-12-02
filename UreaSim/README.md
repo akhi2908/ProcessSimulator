@@ -1,8 +1,8 @@
 # UreaSim
 
 Simulated plant-historian data from a generic urea plant (CO2 stripping), downstream of
-[AmmoniaSim](https://github.com/akhi2908/AmmoniaSim), for building and testing root cause analysis and other process
-agents. Built on the shared core [PlantSimCore](https://github.com/akhi2908/PlantSimCore). Not modelled on any real
+[AmmoniaSim](../AmmoniaSim), for building and testing root cause analysis and other process
+agents. Built on the shared core [PlantSimCore](../PlantSimCore). Not modelled on any real
 plant or licensor's design.
 
 **Status: v0.1 milestones complete.** The plant, its control, the coupling to AmmoniaSim, five faults, the process
@@ -12,10 +12,9 @@ deferred.
 ## Setup
 ```
 python3 -m venv .venv
-.venv/bin/pip install -e ".[test]"
+.venv/bin/pip install -e ../PlantSimCore -e ".[test]"
 ```
-This installs `plantsim` from the tag pinned in `pyproject.toml`. When changing the core as well, check it out
-next to this repo and run `.venv/bin/pip install -e ../PlantSimCore` afterwards.
+This installs the shared core `plantsim` from `../PlantSimCore` in this repo, editable.
 
 ## Run
 ```
@@ -33,7 +32,7 @@ To run downstream of an AmmoniaSim run, add `upstream: <path to its run folder>`
 at most the same number of days). Its makeup H2 sets the CO2 and its NH3 product fills storage.
 
 The 30-day demo (five faults, operator actions, data artifacts) runs downstream of AmmoniaSim's demo, checked out
-next to this repo:
+in `../AmmoniaSim`:
 ```
 (cd ../AmmoniaSim && .venv/bin/ammsim generate scenarios/demo.yaml --out runs/demo)
 .venv/bin/ureasim generate scenarios/demo.yaml --out runs/demo
@@ -52,7 +51,8 @@ viewer (one plant's P&ID, DCS and physics at a time; trends across both):
 .venv/bin/pytest            # fast suite
 .venv/bin/pytest -m slow    # dynamics, coupling and the 30-day demo (needs AmmoniaSim's demo run)
 ```
-GitHub Actions (`.github/workflows/ci.yml`) runs the suite on every push to main and pull request.
+GitHub Actions (`.github/workflows/ci.yml` at the repo root) runs the fast and slow suites, with the core from
+the same commit and a fresh AmmoniaSim demo as upstream, on every push to main and pull request.
 
 ## Docs
 `docs/ARCHITECTURE.md`, `docs/PLAN.md` (milestones and status), `docs/references.md` (sources for every value),

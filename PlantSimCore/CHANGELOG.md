@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Moved into the ProcessSimulator repo with AmmoniaSim and UreaSim (ADR 0007, supersedes 0002 and 0005). Units
+  use the core from the same checkout; CI moved to the repo root; release tags are now `plantsim-vX.Y.Z`.
+
 ## 0.3.0 (2026-12-02, tag v0.3.0)
 - Site historian (ADR 0006): `plantsim site-replay site.yaml --db site.sqlite` merges several units' runs into one
   live store, tags prefixed by unit (`AMM:PI-501`, `UREA:FI-101`); `Historian.site()`; a site viewer
