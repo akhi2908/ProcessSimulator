@@ -1,0 +1,8 @@
+# Six hours with one fault, for the viewer and CLI tests.
+name: short
+start: 2025-06-01T00:00:00Z
+days: 0.25
+seed: 3
+utc_offset_hours: 3
+faults:
+  - {type: condenser_fouling, start_day: 0.1, end_day: 0.25, ramp_hours: 1}
