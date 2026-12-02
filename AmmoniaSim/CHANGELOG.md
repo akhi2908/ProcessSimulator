@@ -1,16 +1,14 @@
 # Changelog
 
 ## Unreleased
-- Moved into the ProcessSimulator repo (PlantSimCore ADR 0007): depends on `plantsim>=0.3,<0.4` from
-  `../PlantSimCore` (was the v0.1.1 tag); CI runs from the repo root.
-- CI (GitHub Actions): fast and slow suites, installing the core from the pinned tag.
-- Core pin bumped to `plantsim` v0.1.1 (fixes `ammsim replay` failing with "disk I/O error" over a store a
-  viewer still holds open).
+- Depends on `plantsim>=0.3,<0.4` from `../PlantSimCore` in the same repo (PlantSimCore ADR 0007); CI runs
+  from the repo root.
+- CI (GitHub Actions): fast and slow suites.
+- Core `plantsim` 0.1.1 (fixes `ammsim replay` failing with "disk I/O error" over a store a viewer still holds
+  open).
 - Demo scenario: cooler fouling magnitude 0.5 -> 0.15 of H-583 UA. At 0.5 the loop ran away to the 300 barg
   transmitter limit (separator 75 degC); at 0.15 PI-201 peaks at ~232 barg (normal 199-222) and the separator at
   ~49 degC, still clearly detectable. Slow suite now checks the demo keeps every measured tag off its range limits.
-- Core pinned to `plantsim` v0.1.0 from GitHub (PlantSimCore ADR 0005): a fresh clone installs without
-  `../PlantSimCore`.
 - Shared core: tags, control, instruments, disturbances, scenario run loop, historian, CLI, description
   builder, viewer and HMI primitives moved to `plantsim` (../PlantSimCore). `ammsim.unit.UNIT` describes this
   unit; fault mapping moved to `Plant.apply_faults`. No change in outputs.

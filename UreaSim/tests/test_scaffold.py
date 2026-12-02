@@ -1,4 +1,4 @@
-"""Milestone 0: the pinned core provides what UreaSim is built on."""
+"""Milestone 0: the core provides what UreaSim is built on."""
 import dataclasses
 
 from plantsim.scenario import Scenario

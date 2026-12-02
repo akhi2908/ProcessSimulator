@@ -1,4 +1,4 @@
-"""Milestone 8: the 30-day coupled demo. Needs AmmoniaSim's demo run next to this repo (skipped otherwise)."""
+"""Milestone 8: the 30-day coupled demo. Needs AmmoniaSim's demo run in ../AmmoniaSim/runs/demo (skipped otherwise)."""
 import json
 import time
 from pathlib import Path

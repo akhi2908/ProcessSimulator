@@ -1,10 +1,9 @@
-# 0002: Separate repos, editable installs
+# 0002: Separate packages, editable installs (superseded by 0007)
 
-**Context.** The core and the units could live in one monorepo or in sibling repos.
-**Decision.** Sibling repos under ProcessSimulator/: PlantSimCore, AmmoniaSim, UreaSim, ... Each unit has its own
-venv with `pip install -e ../PlantSimCore` and declares `plantsim>=0.1,<0.2`.
-**Consequences.** AmmoniaSim keeps its history and location. A core change and its unit updates are separate
-commits, so `scripts/test_units.sh` runs every sibling unit's suite against the core working copy before any
-core commit. Revisit (monorepo) if cross-repo changes become frequent.
+**Context.** The core and the units could share one package or be separate packages.
+**Decision.** Separate packages: `plantsim` (PlantSimCore/) and one package per unit, each unit with its own venv
+and the core installed editable. Originally each lived in its own repository; ADR 0007 put them in one.
+**Consequences.** `scripts/test_units.sh` runs every unit's suite against the core working copy before any core
+commit.
 
-**Superseded by 0007** (one repository).
+**Superseded by 0007** (one repository; the separate packages and venvs remain).

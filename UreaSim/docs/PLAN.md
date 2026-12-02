@@ -5,30 +5,30 @@ Milestones are ticked only when their tests pass, with the commit that delivered
 Approved 2026-12-01 with the defaults: CO2-stripping process, scope to urea melt (no finishing), most of
 AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
 
-- [x] 0. Scaffold: repo, venv with `plantsim` pinned to v0.2.0, docs, ADRs 0001-0008, CI. `pytest` runs locally and
-      on GitHub. (a826281; merged 993eea2; Actions run 46746942380)
+- [x] 0. Scaffold: package and venv on `plantsim` 0.2, docs, ADRs 0001-0008, CI. `pytest` runs locally and on
+      GitHub. (b53c048; b0a1471)
 - [x] 1. Literature check, then thermo and reactor: confirm a source with tabulated plant or design data (see
       docs/references.md); steady-state reactor matches it (conversion and outlet temperature within tolerances
       stated in the test). `test_thermo.py`, `test_reactor.py`
-      (1e327ae; open sources only, three assumed values, ADR 0009)
+      (d6fe09d; open sources only, three assumed values, ADR 0009)
 - [x] 2. Synthesis loop steady state: reactor, HP stripper, HP carbamate condenser, HP scrubber converge; N, C, H
-      and O atom balances close to 0.1 %. `test_loop.py`, `test_balances.py` (f458d51)
+      and O atom balances close to 0.1 %. `test_loop.py`, `test_balances.py` (1af9c3f)
 - [x] 3. Closed loop: LP recirculation and vacuum evaporation to melt; PI loops (N/C ratio, pressures, stripper
       steam, LP steam drum, levels, vacuum); 24 h holds every setpoint. `UNIT` defined; `ureasim --help` runs.
-      `test_closed_loop.py` (b45afd4)
+      `test_closed_loop.py` (d7f0c3d)
 - [x] 4. Dynamics: realistic response to a load change; stable at design and at turndown. `test_dynamics.py` (slow)
-      (5b82a00; NH3/CO2 ratio feedforward, throughput-scaled gas space, ADR 0012)
+      (d7fff73; NH3/CO2 ratio feedforward, throughput-scaled gas space, ADR 0012)
 - [x] 5. Coupling: runs from an AmmoniaSim run's `key/site_streams.parquet` via `upstream:`; NH3 surplus to the
       storage tank; CO2 from the makeup H2 proxy (ADR 0007); the AmmoniaSim demo's makeup cut (days 14.5-15.2)
-      propagates. `test_coupling.py` (2b39513)
-- [x] 6. Faults move their evidence tags in the expected direction; answer key. `test_faults.py` (8c4ebe0;
+      propagates. `test_coupling.py` (85a1ee6)
+- [x] 6. Faults move their evidence tags in the expected direction; answer key. `test_faults.py` (15ae4e0;
       NH3 flow loop FIC-102, compressor capacity limit, biuret and lab tag AI-702, ADR 0013)
 - [x] 7. Description and HMI: generated PROCESS_DESCRIPTION.md (fixed physics template), DCS overview and P&ID
-      layouts, Streamlit viewer through `plantsim.app.viewer`. `test_describe.py`, `test_dcs.py`, `test_pid.py` (6f7c3f7; plus `test_viewer.py`)
+      layouts, Streamlit viewer through `plantsim.app.viewer`. `test_describe.py`, `test_dcs.py`, `test_pid.py` (5f0e35f; plus `test_viewer.py`)
 - [x] 8. 30-day coupled demo: generates in under 10 min; no measured tag pinned at a range limit (as AmmoniaSim's
-      guard). `test_runtime.py` (slow) (bca1cb6; about 30 s)
-- [x] 9. PlantSimCore CI also runs UreaSim's suites (`units` job checks out UreaSim). (PlantSimCore c3d8f0d;
-      run 46948554412: UreaSim 55 fast + 11 slow passed, the coupled tests against a fresh AmmoniaSim demo run)
+      guard). `test_runtime.py` (slow) (9c6395b; about 30 s)
+- [x] 9. CI runs UreaSim's suites against the core (the `units` job). (f9632fe; UreaSim 55 fast + 11 slow
+      passed, the coupled tests against a fresh AmmoniaSim demo run)
 
 ## Faults (v0.1)
 1. HP stripper efficiency loss (tube fouling / poor liquid distribution).

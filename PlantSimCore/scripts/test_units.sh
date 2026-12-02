@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run every sibling unit's fast test suite against this working copy of plantsim (installed editable in each
+# Run every unit's fast test suite (each folder next to PlantSimCore/) against this working copy of plantsim (installed editable in each
 # unit's .venv). Run before any core commit. Usage: scripts/test_units.sh [extra pytest args, e.g. -m slow]
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)

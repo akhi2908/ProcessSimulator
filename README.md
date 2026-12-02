@@ -4,6 +4,9 @@ Simulated plant-historian data from generic process units, for building and test
 process agents. Each unit is a dynamic process model with its control loops, instruments, faults and data
 artifacts; it writes a historian dataset and a separate answer key. Not modelled on any real plant or licensor.
 
+**Coding agents: start with [`AGENTS.md`](AGENTS.md)** (what the simulator provides, data contracts, commands,
+answer-key isolation).
+
 | Folder | Package | What it is |
 |---|---|---|
 | [`PlantSimCore/`](PlantSimCore) | `plantsim` | Shared core: tags, PI control, instruments, scenarios and answer keys, historian (compression, live SQLite store, site historian), CLI, description builder, Streamlit viewers. |
@@ -35,5 +38,4 @@ sh PlantSimCore/scripts/test_units.sh          # every unit's fast suite; add -m
 ```
 GitHub Actions (`.github/workflows/ci.yml`) runs all of it, including the coupled slow tests, on every push.
 
-History: the three folders were separate repos until 2026-12-02 (PlantSimCore ADR 0007); their histories are
-kept here. Release tags are per package: `plantsim-v0.3.0`, `ureasim-v0.1.0`.
+Release tags are per package: `plantsim-vX.Y.Z`, `ureasim-vX.Y.Z`.

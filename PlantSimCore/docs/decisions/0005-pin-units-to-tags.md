@@ -1,12 +1,9 @@
-# 0005: Units pin the core to a git tag
+# 0005: Units pinned the core to a release tag (superseded by 0007)
 
-**Context.** With the plain editable sibling install (0002), a unit's `plantsim>=0.1,<0.2` names no location: a
-fresh clone cannot install, an unrelated `plantsim` exists on PyPI (0.0.x), and no unit commit records which core
-it was tested with.
-**Decision.** Releases are git tags (`v0.1.0`, ...) whose version matches pyproject. Units depend on
-`plantsim @ git+https://github.com/akhi2908/PlantSimCore.git@vX.Y.Z`. For core work, `pip install -e
-../PlantSimCore` in the unit's venv still overrides the pin, and `scripts/test_units.sh` is unchanged.
-**Consequences.** A unit installs from its own clone and each unit commit names its core. A core change reaches a
-unit only through a new tag and a pin bump in that unit. Refines 0002; the repos stay separate.
+**Context.** While the core was installed from a separate location, a unit's version range named no source and an
+unrelated `plantsim` exists on PyPI (0.0.x).
+**Decision.** Core releases are tags matching pyproject's version (now `plantsim-vX.Y.Z`). Units pinned one.
+**Consequences.** Each unit commit named its core; a core change reached a unit only through a tag and a pin bump.
 
-**Superseded by 0007** (one repository).
+**Superseded by 0007**: units take the core from the same checkout and declare `plantsim>=0.3,<0.4`, a range the
+PyPI package cannot satisfy.

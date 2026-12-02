@@ -71,18 +71,16 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 Documentation and tracking (in the repo, so it versions with the code)
 
+The repo holds three packages, each in its own folder with its own venv and docs: `PlantSimCore/` (the shared core
+`plantsim`), `AmmoniaSim/` (`ammsim`) and `UreaSim/` (`ureasim`). Start with `AGENTS.md` at the root: what the
+simulator provides, the data contracts and the commands. In each package folder:
+
  - docs/ARCHITECTURE.md: covers the layers (process → control → instruments → historian → outputs), the data flow from scenario to run folder, the interfaces between modules (the step() signature, the tag registry, the Historian client), and where the answer key lives and why. It is updated in the same commit as any interface change.
- - docs/decisions/NNNN-title.md: short ADRs, each about 10 lines (context, decision, consequences). The first set records decisions already made in conversation:
-   - 0001 separate repo
-   - 0002 CLI first, MCP/REST later
-   - 0003 SQLite WAL live store, parquet batch, DuckDB not a store
-   - 0004 description generated from code, physics fixed
-   - 0005 answer key isolated from agent-facing code
-   - 0006 generic plant, literature parameters only
- - docs/PLAN.md: this plan's milestone list as a checklist. Each item is ticked only when its tests pass, with the commit hash. Open questions and deferred work go in a "Later" section.
- - docs/references.md: every literature source, plus which params.py values and test reference values come from it.
- - CHANGELOG.md: one entry per milestone.
- - GitHub issues or a project board can be added if a remote is set up. They aren't needed for v0.1.
- 
+ - docs/decisions/NNNN-title.md: short ADRs, each about 10 lines (context, decision, consequences), numbered per package. Repo-wide decisions are PlantSimCore's (0007: one repository).
+ - docs/PLAN.md: the package's milestone list as a checklist. Each item is ticked only when its tests pass, with the commit hash. Open questions and deferred work go in a "Later" section.
+ - docs/references.md (units): every literature source, plus which params.py values and test reference values come from it.
+ - CHANGELOG.md: one entry per milestone; release tags are per package (`plantsim-vX.Y.Z`, `ureasim-vX.Y.Z`).
+ - A core change runs `PlantSimCore/scripts/test_units.sh` (every unit's suite) before its commit; CI runs everything on push.
+ - When the simulator's capabilities, commands or data contracts change, update `AGENTS.md` in the same commit.
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

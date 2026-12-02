@@ -1,13 +1,13 @@
 # Changelog
 
 ## Unreleased
-- Moved into the ProcessSimulator repo (PlantSimCore ADR 0007): depends on `plantsim>=0.3,<0.4` from
-  `../PlantSimCore`; CI runs from the repo root; release tags are now `ureasim-vX.Y.Z`.
-- Core pin `plantsim` v0.3.0: `sites/demo.yaml` puts AmmoniaSim's and UreaSim's demo runs in one site historian
+- Depends on `plantsim>=0.3,<0.4` from `../PlantSimCore` in the same repo (PlantSimCore ADR 0007); CI runs
+  from the repo root; release tags are `ureasim-vX.Y.Z`.
+- `sites/demo.yaml` (needs `plantsim` 0.3) puts AmmoniaSim's and UreaSim's demo runs in one site historian
   (`plantsim site-replay`) with a site viewer.
 
-## 0.1.0 (2026-12-02, tag v0.1.0)
-- Milestone 9: PlantSimCore's CI runs UreaSim's fast and slow suites against every core commit, downstream of a
+## 0.1.0 (2026-12-02, tag ureasim-v0.1.0)
+- Milestone 9: CI runs UreaSim's fast and slow suites against every core commit, downstream of a
   freshly generated AmmoniaSim demo run.
 - Milestone 8: 30-day coupled demo (`scenarios/demo.yaml`) downstream of AmmoniaSim's demo: the five faults, four
   operator-action distractors, node outages, stuck tags and spikes. Generates in about 30 s; no measured tag pinned
@@ -33,4 +33,4 @@
   `test_balances.py`.
 - Milestone 1: reactor thermo and steady-state model (`params.py`, `thermo.py`, `reactor.py`) calibrated to the
   open-source CO2-stripping design point; three values assumed (ADR 0009). `test_thermo.py`, `test_reactor.py`.
-- Scaffold: repo, `plantsim` pinned to v0.2.0, docs (plan, architecture, references), ADRs 0001-0008, CI.
+- Scaffold: package on `plantsim` 0.2, docs (plan, architecture, references), ADRs 0001-0008, CI.

@@ -31,8 +31,8 @@ Watch a run in the viewer (P&ID, DCS overview, trends and the physics):
 To run downstream of an AmmoniaSim run, add `upstream: <path to its run folder>` to the scenario (same start,
 at most the same number of days). Its makeup H2 sets the CO2 and its NH3 product fills storage.
 
-The 30-day demo (five faults, operator actions, data artifacts) runs downstream of AmmoniaSim's demo, checked out
-in `../AmmoniaSim`:
+The 30-day demo (five faults, operator actions, data artifacts) runs downstream of AmmoniaSim's demo
+(`../AmmoniaSim`):
 ```
 (cd ../AmmoniaSim && .venv/bin/ammsim generate scenarios/demo.yaml --out runs/demo)
 .venv/bin/ureasim generate scenarios/demo.yaml --out runs/demo
