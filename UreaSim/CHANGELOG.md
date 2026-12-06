@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Live mode (PlantSimCore ADR 0008): fault `live` ranges and `ACTIONS` in `scenario.py`; `sites/live.yaml`, the
+  live ammonia-urea site (UreaSim's venv now also installs AmmoniaSim). Slow tests: `test_live_ranges.py` and
+  `test_live_site.py` (two weeks live: first week quiet, no tag pinned at a limit, CO2 follows the makeup gas).
+- `Plant.feed(row)`: the upstream plant's streams for the current minute (live mode, PlantSimCore ADR 0008);
+  equal to the batch streams path. Depends on `plantsim>=0.4,<0.5`.
 - Depends on `plantsim>=0.3,<0.4` from `../PlantSimCore` in the same repo (PlantSimCore ADR 0007); CI runs
   from the repo root; release tags are `ureasim-vX.Y.Z`.
 - `sites/demo.yaml` (needs `plantsim` 0.3) puts AmmoniaSim's and UreaSim's demo runs in one site historian

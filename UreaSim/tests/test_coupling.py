@@ -95,3 +95,14 @@ def test_ammoniasim_demo_makeup_cut_propagates():
     cut = co2[int(14.7 * per_day):int(15.1 * per_day)].mean()
     assert cut < 0.96 * base                                   # demo: makeup 71 -> 66 t/h on days 14.5-15.2
     assert co2[int(15.6 * per_day):16 * per_day].mean() == pytest.approx(base, rel=0.01)
+
+
+def test_feed_each_minute_equals_the_batch_streams():
+    """Live mode (PlantSimCore ADR 0008) feeds the upstream row for the current minute instead of the whole run."""
+    df = upstream(2, cut=(0.5, 1.2))
+    batch, live = Plant(seed=5, streams=df), Plant(seed=5, streams=df.iloc[:1])
+    per_min = int(60 / P.DT)
+    for k in range(int(2 * 3600 / P.DT)):
+        if k % per_min == 0:
+            live.feed(df.iloc[k // per_min].to_dict())
+        assert np.array_equal(batch.step(), live.step())

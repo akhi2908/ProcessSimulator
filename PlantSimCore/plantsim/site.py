@@ -9,6 +9,8 @@ site.yaml (paths relative to the file):
 
     plantsim site-replay site.yaml --db site.sqlite [--speed 600]
     streamlit run <plantsim>/app/site_viewer.py -- --db site.sqlite
+
+Live mode (plantsim.live, ADR 0008): `plantsim live live.yaml --out runs/live`, `plantsim set`, `plantsim commands`.
 """
 import argparse
 import re
@@ -45,6 +47,27 @@ def replay(path, db_path, speed=600.0, log=print):
     replay_site([(u["prefix"], u["run"]) for u in site["units"]], db_path, speed=speed, log=log, site=record)
 
 
+def _live(a):
+    import signal
+    from .live import LiveSite
+    stopping = []
+    for sig in (signal.SIGINT, signal.SIGTERM):          # finish the scan, write and checkpoint, then exit
+        signal.signal(sig, lambda *_: stopping.append(1))
+    LiveSite(a.config, a.out, fresh=a.fresh, backfill_days=a.backfill_days, start=a.start,
+             log=lambda m: print(m, flush=True)).run(
+        until=a.until, stop=lambda: bool(stopping))
+
+
+def _set(a):
+    from .live import submit
+    print(f"command {submit(a.out, a.tag, a.value, a.user, a.note)} queued")
+
+
+def _commands(a):
+    from .live import commands
+    print(commands(a.out).to_string(index=False))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="plantsim", description="Site tools for plantsim units")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -52,5 +75,24 @@ def main(argv=None):
     r.add_argument("site", help="site.yaml")
     r.add_argument("--db", required=True)
     r.add_argument("--speed", type=float, default=600.0, help="simulated s per wall s; <= 0 loads all at once")
+    r.set_defaults(func=lambda a: replay(a.site, a.db, speed=a.speed))
+    lv = sub.add_parser("live", help="run a site live: backfill, catch up, then real time; resumes after a restart")
+    lv.add_argument("config", help="live.yaml")
+    lv.add_argument("--out", required=True, help="output folder: site.sqlite, commands.sqlite, key/, state/")
+    lv.add_argument("--fresh", action="store_true", help="delete the folder's run and start again")
+    lv.add_argument("--backfill-days", type=float, help="history before now on a fresh start (default: the file's)")
+    lv.add_argument("--start", help="fresh start: history from this time (UTC) instead of --backfill-days")
+    lv.add_argument("--until", help="stop at this time (UTC), or 'now' to stop when the backfill reaches the start")
+    lv.set_defaults(func=_live)
+    s = sub.add_parser("set", help="queue a setpoint, mode or output change for a live site")
+    s.add_argument("out", help="the live output folder")
+    s.add_argument("tag", help="e.g. UREA:TIC-701.SP, AMM:LIC-501.MODE (0 MAN, 1 AUTO), AMM:LIC-501.OP (MAN only)")
+    s.add_argument("value", type=float)
+    s.add_argument("--user", required=True, help="who makes the change (kept in the journal)")
+    s.add_argument("--note", default="")
+    s.set_defaults(func=_set)
+    c = sub.add_parser("commands", help="list a live site's commands and their status")
+    c.add_argument("out")
+    c.set_defaults(func=_commands)
     a = p.parse_args(argv)
-    replay(a.site, a.db, speed=a.speed)
+    a.func(a)

@@ -36,4 +36,28 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       renders for both units. (a01d54e; demo site: 128 tags, 3.27 M points, merged in 12 s;
       all 8 unit views render)
 
+## Part E: live mode (ADR 0008, 0009; ROADMAP item 1)
+- [x] E1. `StreamCompressor` (live compression in blocks) equal to batch `compress`; downstream `Plant.feed(row)`
+      (UreaSim, toy unit); `Unit.actions`; core 0.4.0. Check: streamed points equal batch points; feeding each
+      minute equals the batch streams; batch outputs unchanged.
+- [x] E2. Fault generator (`plantsim.faultgen`): fault `live` ranges and `actions` menus in both units; quiet
+      start; seeded. Check: reproducible for a seed; quiet days empty; no overlap in a unit; each fault type at
+      its largest magnitude leaves the plant stable and it recovers.
+- [x] E3. Live engine and SQLite writer (`plantsim live`): backfill, catch-up, real time; snapshot table; growing
+      answer key. Check: a live run with a fixed script stores the same points as batch `generate`; phases and
+      key; store has no key content.
+- [x] E4. Checkpoint and restart. Check: a run stopped and resumed stores exactly the points of an uninterrupted
+      run.
+- [x] E5. Setpoint input (`plantsim set`, inbox, journal). Check: a setpoint change moves the process; rejected
+      commands are logged with a reason; replayed after a restart.
+- [ ] E6. Docs for consumers (AGENTS.md, `docs/live-mode.md`), ADRs, and the acceptance runs: 6 months of history
+      ending at now, first 7 days quiet, smooth join to live; restart; 7+ days of events.
+      E1-E5 (commit pending): core 61 passed (streamed = batch points; scripted live run = batch `generate`
+      point for point; backfill-to-real-time and crash-restart runs identical to uninterrupted ones; commands);
+      AmmoniaSim and UreaSim fault ranges at their largest magnitude stay in range and recover; UreaSim 14-day live
+      site test. Real site: 60 days of backfill in 3 min 24 s (6.6 M points, 72 B/point); a real-time run took a
+      setpoint at the next scan and resumed after SIGTERM and 6 minutes down with no gap or duplicate.
+      E6 open: the 6-month acceptance run is blocked by UreaSim's NH3 storage filling (LI-100 reaches 100 % after
+      ~55 days: ~19 t/h more NH3 arrives than the urea plant uses; no export modelled). Decision needed.
+
 ## Later

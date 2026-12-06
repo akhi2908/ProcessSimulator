@@ -53,6 +53,11 @@ class Plant:
         self.mod = dict(strip=0.0, cond=0.0, co2_cap=0.0, evap_res=0.0, bias={})
         self.proc.step(self._inputs(), dt)   # first evaluation so outputs exist
 
+    def feed(self, row):
+        """Live coupling: the upstream ammonia plant's true streams for the current minute (its Plant.streams()),
+        given before the step. Replaces the streams a batch run passes to the constructor."""
+        self.up = (np.array([row["makeup_h2_kmol_h"]]), np.array([row["nh3_product_t_h"]]))
+
     def apply_faults(self, faults):
         """faults: [(fault type, current magnitude)] from the scenario, applied to this step."""
         m = dict(strip=0.0, cond=0.0, co2_cap=0.0, evap_res=0.0, bias={})

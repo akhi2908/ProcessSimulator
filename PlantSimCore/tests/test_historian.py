@@ -68,7 +68,7 @@ def test_client_is_read_only_and_has_no_answer_key(toy_db, toy_run):
     with pytest.raises(sqlite3.OperationalError):
         h.con.execute("DELETE FROM points")
     tables = {r[0] for r in h.con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    assert tables == {"points", "meta", "tags"}
+    assert tables == {"points", "meta", "tags", "snapshot", "journal"}   # the last two are empty after a replay
     assert "root_cause" not in toy_db.read_bytes().decode("latin-1")
     assert "answer_key" not in open(__import__("plantsim.historian", fromlist=["x"]).__file__).read()
     assert (toy_run / "key" / "answer_key.json").read_text()   # the key exists, but only in key/

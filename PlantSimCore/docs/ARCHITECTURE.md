@@ -14,6 +14,8 @@ flowchart LR
         DESC[describe.build]
         CLI[cli.make_cli]
         SITE[site: site-replay<br/>units merged, tags prefixed]
+        LIVE[live: LiveSite<br/>backfill, catch-up, real time,<br/>checkpoint, inbox, writer]
+        FG[faultgen.Generator<br/>random and scripted events]
         APP[app.viewer, app.site_viewer,<br/>app.dcs, app.pid]
     end
     subgraph AMM["AmmoniaSim (ammsim)"]
@@ -38,6 +40,12 @@ flowchart LR
     AL --> APP
     UL --> APP
     PQ --> SITE --> SDB[(site.sqlite<br/>AMM:..., UREA:...)] --> HC
+    FG --> LIVE
+    LIVE -->|step, feed, streams| AU & UU
+    LIVE -->|SQLiteWriter| LDB[(live site.sqlite<br/>points, snapshot, journal)] --> HC
+    LIVE -.consumer writer.-> EXT[(consumer's store)]
+    INBOX[(commands.sqlite)] --> LIVE
+    LIVE --> LKEY[(key/answer_key.json,<br/>state/checkpoint.pkl)]
 ```
 
 ## The unit contract (`plantsim.unit.Unit`)
@@ -51,6 +59,9 @@ flowchart LR
 - The plant: `step() -> np.ndarray` measured values in `tags` order; `set(tag, value)` for operator entries
   (`X.SP`, `X.MODE`, `X.OP` in MAN); `apply_faults([(type, magnitude)])`, called before every step with each
   scenario fault's current magnitude (0 outside its window).
+- Live mode: fault types the generator may draw carry `live=dict(magnitude, ramp_hours, days)` ranges;
+  `Unit.actions` lists distractor actions (setpoint steps reverted after hours, spells in MAN); an upstream plant has
+  `streams()`, a downstream plant `feed(row)` (the upstream row for the current minute, before the step).
 - Determinism: the plant owns its RNG (seeded from the scenario); the core draws artifact randomness from a
   separate generator (seed + 1).
 
@@ -69,7 +80,7 @@ Only in `key/`. The replay store holds points, tags and the clock; the `Historia
 caps every read at `now()`. Agents get the run folder without `key/`, or only the store.
 
 ## Versioning
-Semver. Units declare `plantsim>=0.3,<0.4` and use the core from the same checkout (ADR 0007). An interface
+Semver. Units declare `plantsim>=0.4,<0.5` and use the core from the same checkout (ADR 0007). An interface
 change bumps the minor version and updates every unit in the same commit; `scripts/test_units.sh` must pass before a core commit.
 
 ## Site historian (ADR 0006)
@@ -79,3 +90,17 @@ everything into one store through `historian.replay_site`. Single-unit `replay(r
 `replay_site([("", run)], db)`, unchanged. `Historian.site()` returns the site record (name; per unit prefix, title,
 app folder, description) or None. `app/site_viewer.py` loads each unit's `app/dcs.py` and `app/pid.py` by path and
 gives them the unit's values with the prefix removed.
+
+## Live mode (ADR 0008, 0009)
+`plantsim.live.LiveSite(live.yaml, out)` builds one plant per unit (seeds from the site seed), upstream units first.
+Each scan: commands from the inbox (phase `live` only, or replayed after a restart), the unit's `faultgen.Generator`
+events (faults, distractor actions, outages, stuck readings, spikes), `apply_faults`, `streams()` of an upstream plant
+each minute and `feed(row)` of its downstream plant, `step()`, then artifacts on the measured row. Rows are compressed
+in blocks by `historian.StreamCompressor` (the same points as batch `compress`, one row late) and handed to a writer
+(`open`, `write`, `rollback`, `close`; `SQLiteWriter` is the store the `Historian` client reads; the snapshot table
+holds each tag's latest value). Blocks are one hour while backfilling or catching up, one scan when live. The engine
+pickles its state (plants, generators, compressors, artifact windows, pending journal entries) to
+`state/checkpoint.pkl` every 10 simulated minutes (and at least 10 wall seconds apart) and rewrites
+`key/answer_key.json`. On a restart it rolls the writer back to the checkpoint, replays commands handled since, and
+catches up; the simulation is deterministic, so the data is the same as without the restart. Guide for consumers:
+`docs/live-mode.md` at the repo root.

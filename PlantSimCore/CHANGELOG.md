@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- Live mode (ADR 0008, 0009): `plantsim live live.yaml --out DIR` runs a site indefinitely in one process: a
+  backfill (default 182.5 days, the first 7 quiet) as fast as possible, a catch-up, then real time; checkpoints
+  every 10 simulated minutes and resumes with no gap or duplicate. `plantsim set` / `live.submit()` queue setpoint,
+  mode and output changes (journal with user); `plantsim commands` lists them. `--until` (or `now`) and `--start`
+  for long or fixed runs. `faultgen.Generator`: seeded random faults, distractor actions, outages, stuck readings
+  and spikes, plus scripted events. Writer and inbox interfaces for consumers' own storage.
+- Store layout (replay and live): `tags.instrument_class`; new tables `snapshot` and `journal` (empty after a
+  replay). `Historian.phase()`, `Historian.journal()`; in a live store `latest()` reads the snapshot and `query()`
+  ends with it. `historian.prefix_tags()`.
+- Live mode, part 1 (ADR 0008): `historian.StreamCompressor` compresses data arriving in blocks to exactly the
+  points batch `compress` stores; `Unit.actions` and fault `live` ranges for the live generator; a downstream
+  plant's `feed(row)`. Interface version 0.4.0; units depend on `plantsim>=0.4,<0.5`.
 - One repository, ProcessSimulator, for the core and its units (ADR 0007): units use the core from the same
   checkout; one CI workflow at the root; release tags are `plantsim-vX.Y.Z`.
 

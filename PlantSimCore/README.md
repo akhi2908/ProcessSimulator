@@ -22,7 +22,7 @@ physics, plant wiring, tag list, fault types and HMI layouts; the core supplies 
 python3 -m venv .venv
 .venv/bin/pip install -e ".[test]"
 ```
-The units live next to this folder in the ProcessSimulator repo (ADR 0007), depend on `plantsim>=0.3,<0.4` and
+The units live next to this folder in the ProcessSimulator repo (ADR 0007), depend on `plantsim>=0.4,<0.5` and
 install this folder editable into their venvs: `pip install -e ../PlantSimCore -e ".[test]"` from the unit folder.
 
 Release: set `version` in pyproject, update CHANGELOG, run `scripts/test_units.sh`, commit, then

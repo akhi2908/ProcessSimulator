@@ -33,6 +33,7 @@ jobs:
             python -m venv $u/.venv
             $u/.venv/bin/pip install -e ./PlantSimCore -e "./${u}[test]"
           done
+          UreaSim/.venv/bin/pip install -e ./AmmoniaSim    # the live site runs both plants in one process
       - run: sh PlantSimCore/scripts/test_units.sh
       - name: AmmoniaSim demo run, the upstream for UreaSim's coupled slow tests
         run: cd AmmoniaSim && .venv/bin/ammsim generate scenarios/demo.yaml --out runs/demo

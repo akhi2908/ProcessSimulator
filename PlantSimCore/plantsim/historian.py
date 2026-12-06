@@ -89,6 +89,74 @@ def compress(data, bad, times, tags):
     return df.sort_values(["timestamp", "tag"], kind="stable").reset_index(drop=True)
 
 
+@njit(cache=False)
+def _stream_block(v, b, i0, e, status, a, va, up, lo, vprev, vpp, bprev, bpp, kept, start):
+    """One block of rows (global indices i0..i0+n-1) through swinging door (or change detection for status tags) and
+    the outage rules of compress(). Decisions lag one row: row j decides global row i0+j-1 (kept, start = BAD
+    marker). State arrays (one entry per tag) are updated in place."""
+    n, m = v.shape
+    for j in range(n):
+        i = i0 + j
+        for c in range(m):
+            x = v[j, c]
+            if i == 0:
+                a[c], va[c], up[c], lo[c] = 0, x, np.inf, -np.inf
+            else:
+                if status[c]:
+                    door = i - 1 == 0 or vprev[c] != vpp[c]
+                else:
+                    door = i - 1 == 0
+                    dtt = i - a[c]
+                    up[c] = min(up[c], (x + e[c] - va[c]) / dtt)
+                    lo[c] = max(lo[c], (x - e[c] - va[c]) / dtt)
+                    if lo[c] > up[c]:
+                        door = True
+                        a[c], va[c] = i - 1, vprev[c]
+                        up[c] = x + e[c] - va[c]
+                        lo[c] = x - e[c] - va[c]
+                s = bprev[c] and not bpp[c]
+                end = bpp[c] and not bprev[c]
+                kept[j, c] = s or end or (door and not bprev[c])
+                start[j, c] = s
+            vpp[c], vprev[c] = vprev[c], x
+            bpp[c], bprev[c] = bprev[c], b[j, c]
+
+
+class StreamCompressor:
+    """compress() for data that arrives in blocks (live mode): the same points, except that a row is decided one
+    row late and the batch run's forced last point is not stored (the live store's snapshot table holds the latest
+    value)."""
+
+    def __init__(self, tags):
+        m = len(tags)
+        self.e = np.array([0.0 if t.cls == "status" else
+                           (t.deadband_pct if t.deadband_pct is not None else CLASSES[t.cls]["deadband"]) * t.span / 100
+                           for t in tags])
+        self.status = np.array([t.cls == "status" for t in tags])
+        self.a = np.zeros(m, dtype=np.int64)
+        self.va, self.up, self.lo = np.zeros(m), np.full(m, np.inf), np.full(m, -np.inf)
+        self.vprev, self.vpp = np.full(m, np.nan), np.full(m, np.nan)
+        self.bprev, self.bpp = np.zeros(m, dtype=np.bool_), np.zeros(m, dtype=np.bool_)
+        self.i = 0          # global index of the next row
+
+    def push(self, data, bad):
+        """data [n x tags] (float32, as in batch), bad [n x tags] outage mask. Returns (row, col, value, quality)
+        arrays of the stored points, ordered by row then column; row is the global row index (time = start +
+        row * dt)."""
+        v = np.asarray(data, dtype=np.float32).astype(np.float64)
+        b = np.asarray(bad, dtype=np.bool_)
+        kept, start = np.zeros(v.shape, dtype=np.bool_), np.zeros(v.shape, dtype=np.bool_)
+        decided = np.vstack([self.vprev[None, :], v[:-1]])      # values of global rows i0-1 .. i0+n-2
+        _stream_block(v, b, self.i, self.e, self.status, self.a, self.va, self.up, self.lo, self.vprev, self.vpp,
+                      self.bprev, self.bpp, kept, start)
+        jj, cc = np.nonzero(kept)                                 # row-major: ordered by row, then column
+        s = start[jj, cc]
+        rows = self.i + jj - 1
+        self.i += len(v)
+        return (rows, cc, np.where(s, np.nan, decided[jj, cc]).astype(np.float32),
+                np.where(s, BAD, GOOD).astype(np.int8))
+
+
 def _ns(ts):
     """Timestamps as int64 nanoseconds, whatever unit pandas stored them in."""
     return ts.dt.as_unit("ns").astype("int64").to_numpy()
@@ -135,8 +203,12 @@ CREATE TABLE IF NOT EXISTS points (tag TEXT NOT NULL, ts INTEGER NOT NULL, value
 CREATE INDEX IF NOT EXISTS points_tag_ts ON points (tag, ts);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS tags (tag TEXT PRIMARY KEY, description TEXT, units TEXT, range_lo REAL,
-                                 range_hi REAL, role TEXT, loop TEXT, dcs_node TEXT);
+                                 range_hi REAL, role TEXT, loop TEXT, dcs_node TEXT, instrument_class TEXT);
+CREATE TABLE IF NOT EXISTS snapshot (tag TEXT PRIMARY KEY, ts INTEGER NOT NULL, value REAL, quality INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS journal (ts INTEGER NOT NULL, tag TEXT NOT NULL, previous REAL, value REAL,
+                                    user TEXT NOT NULL, note TEXT);
 """
+TAG_COLUMNS = ["tag", "description", "units", "range_lo", "range_hi", "role", "loop", "dcs_node", "instrument_class"]
 
 
 def _ms(ts):
@@ -149,14 +221,22 @@ def replay(run_dir, db_path, speed=600.0, tick=0.5, log=print):
     replay_site([("", run_dir)], db_path, speed, tick, log)
 
 
+def prefix_tags(tags, prefix):
+    """A tag table (tags.csv layout) with every tag, loop and DCS node name prefixed ("UREA:FI-101"); empty loops
+    stay empty."""
+    tags = tags.copy()
+    if prefix:
+        p = lambda s: s.where(s.isna() | (s == ""), prefix + ":" + s.astype(str))
+        tags["tag"], tags["loop"], tags["dcs_node"] = prefix + ":" + tags.tag, p(tags.loop), p(tags.dcs_node)
+    return tags
+
+
 def _prefixed(run_dir, prefix):
     """A run's points and tag table, with every tag, loop and DCS node name prefixed ("UREA:FI-101")."""
     long = pd.read_parquet(Path(run_dir) / "historian.parquet")
-    tags = pd.read_csv(Path(run_dir) / "tags.csv")
+    tags = prefix_tags(pd.read_csv(Path(run_dir) / "tags.csv"), prefix)
     if prefix:
-        p = lambda s: s.where(s.isna(), prefix + ":" + s.astype(str))
         long["tag"] = prefix + ":" + long.tag.astype(str)
-        tags["tag"], tags["loop"], tags["dcs_node"] = prefix + ":" + tags.tag, p(tags.loop), p(tags.dcs_node)
     return long, tags
 
 
@@ -173,9 +253,8 @@ def replay_site(runs, db_path, speed=600.0, tick=0.5, log=print, site=None):
     con = sqlite3.connect(db_path)
     con.execute("PRAGMA journal_mode=WAL")
     con.executescript(SCHEMA)
-    con.executemany("INSERT INTO tags VALUES (?,?,?,?,?,?,?,?)",
-                    tags[["tag", "description", "units", "range_lo", "range_hi", "role", "loop", "dcs_node"]]
-                    .fillna("").itertuples(index=False, name=None))
+    con.executemany(f"INSERT INTO tags ({','.join(TAG_COLUMNS)}) VALUES ({','.join('?' * len(TAG_COLUMNS))})",
+                    tags[TAG_COLUMNS].fillna("").itertuples(index=False, name=None))
     ts = _ns(long.timestamp) // 1_000_000
     rows = list(zip(long.tag.astype(str), ts.tolist(), long.value.astype(float).where(long.value.notna(), None),
                     long.quality.astype(int).tolist()))
@@ -220,6 +299,17 @@ class Historian:
     def tags(self):
         return pd.read_sql("SELECT * FROM tags", self.con)
 
+    def phase(self):
+        """A live store's phase: 'backfill', 'catchup' or 'live' (ADR 0008). None for a replay store."""
+        r = self.con.execute("SELECT value FROM meta WHERE key='phase'").fetchone()
+        return r[0] if r else None
+
+    def _snapshot(self, tag=None):
+        """Latest values not yet archived (live stores only; a replay store has none)."""
+        now = self._meta("now")
+        q = "SELECT tag, ts, value, quality FROM snapshot WHERE ts<=?" + (" AND tag=?" if tag else "")
+        return pd.read_sql(q, self.con, params=(now, tag) if tag else (now,))
+
     def site(self):
         """For a site store: {name, units: [{prefix, title, app, description}]}. None for a single unit's store."""
         r = self.con.execute("SELECT value FROM meta WHERE key='site'").fetchone()
@@ -233,6 +323,10 @@ class Historian:
         e = min(_ms(end), now) if end is not None else now
         df = pd.read_sql("SELECT ts, value, quality FROM points WHERE tag=? AND ts>=? AND ts<=? ORDER BY ts",
                          self.con, params=(tag, s, e))
+        snap = self._snapshot(tag)          # live store: the latest value, not archived yet
+        snap = snap[(snap.ts >= s) & (snap.ts <= e) & (snap.ts > (df.ts.max() if len(df) else -1))]
+        if len(snap):
+            df = pd.concat([df, snap[["ts", "value", "quality"]]], ignore_index=True)
         df["timestamp"] = pd.to_datetime(df.pop("ts"), unit="ms", utc=True)
         df = df[["timestamp", "value", "quality"]]
         if resample:
@@ -241,8 +335,11 @@ class Historian:
         return df
 
     def latest(self):
-        """Most recent stored value of every tag."""
+        """Most recent value of every tag (from the snapshot in a live store)."""
         now = self._meta("now")
+        snap = self._snapshot()
+        if len(snap):
+            return snap.assign(timestamp=lambda d: pd.to_datetime(d.ts, unit="ms", utc=True)).drop(columns="ts")
         return pd.read_sql("SELECT p.tag, p.ts, p.value, p.quality FROM points p JOIN "
                            "(SELECT tag, MAX(ts) AS ts FROM points WHERE ts<=? GROUP BY tag) m "
                            "ON p.tag=m.tag AND p.ts=m.ts", self.con, params=(now,)).assign(
@@ -261,3 +358,13 @@ class Historian:
         df = df[df.previous.notna() & (df.value != df.previous) & (df.ts >= s)]   # skip re-stored, unchanged points
         df["timestamp"] = pd.to_datetime(df.pop("ts"), unit="ms", utc=True)
         return df[["timestamp", "tag", "previous", "value"]].sort_values("timestamp").reset_index(drop=True)
+
+    def journal(self, start=None, end=None):
+        """Operator entries with who made them (live stores): timestamp, tag, previous, value, user, note."""
+        now = self._meta("now")
+        s = _ms(start) if start is not None else 0
+        e = min(_ms(end), now) if end is not None else now
+        df = pd.read_sql("SELECT ts, tag, previous, value, user, note FROM journal WHERE ts>=? AND ts<=? ORDER BY ts",
+                         self.con, params=(s, e))
+        df.insert(0, "timestamp", pd.to_datetime(df.pop("ts"), unit="ms", utc=True))
+        return df

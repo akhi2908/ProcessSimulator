@@ -1,0 +1,13 @@
+# The ammonia-urea site, live (PlantSimCore ADR 0008): both plants stepped in one process, ammonia feeding urea every
+# minute. Needs ammsim and ureasim in one environment (UreaSim's venv: pip install -e ../AmmoniaSim). Then:
+#   plantsim live sites/live.yaml --out runs/live          # 6 months of history (~40 min), then real time
+#   plantsim set runs/live UREA:TIC-701.SP 141 --user alice
+#   streamlit run <plantsim>/app/site_viewer.py -- --db runs/live/site.sqlite
+# Faults, distractor actions and artifacts are random (plantsim.faultgen defaults); the first 7 days are quiet.
+name: Ammonia-urea site
+seed: 7
+utc_offset_hours: 3
+backfill_days: 182.5
+units:
+  - {prefix: AMM, unit: "ammsim.unit:UNIT", title: Ammonia synthesis loop, app: ../../AmmoniaSim/app}
+  - {prefix: UREA, unit: "ureasim.unit:UNIT", title: Urea synthesis and evaporation, app: ../app, upstream: AMM}

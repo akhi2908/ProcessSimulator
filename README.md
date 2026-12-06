@@ -17,7 +17,7 @@ answer-key isolation). Open decisions and next steps: [`ROADMAP.md`](ROADMAP.md)
 One venv per unit, with the core from this checkout (install both in one command so pip uses the local core):
 ```
 python3 -m venv AmmoniaSim/.venv && AmmoniaSim/.venv/bin/pip install -e ./PlantSimCore -e "./AmmoniaSim[test]"
-python3 -m venv UreaSim/.venv && UreaSim/.venv/bin/pip install -e ./PlantSimCore -e "./UreaSim[test]"
+python3 -m venv UreaSim/.venv && UreaSim/.venv/bin/pip install -e ./PlantSimCore -e ./AmmoniaSim -e "./UreaSim[test]"
 python3 -m venv PlantSimCore/.venv && PlantSimCore/.venv/bin/pip install -e "./PlantSimCore[test]"
 ```
 
@@ -30,6 +30,15 @@ cd UreaSim && .venv/bin/ureasim generate scenarios/demo.yaml --out runs/demo    
 ```
 Each run's `key/` folder holds the answer key; keep it away from the agent under test. More in each folder's
 README and `docs/`.
+
+## The live site
+The ammonia-urea site running all the time, with 6 months of history built on the first start, random faults,
+operator actions and artifacts, and setpoint changes accepted while it runs. Guide for applications that use it:
+[`docs/live-mode.md`](docs/live-mode.md).
+```
+cd UreaSim && .venv/bin/plantsim live sites/live.yaml --out runs/live     # backfill, then real time; Ctrl-C stops, rerun resumes
+.venv/bin/plantsim set runs/live UREA:TIC-701.SP 141 --user alice
+```
 
 ## Tests
 ```

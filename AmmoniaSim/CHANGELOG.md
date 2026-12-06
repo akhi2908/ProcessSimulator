@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Live mode (PlantSimCore ADR 0008): fault `live` ranges and `ACTIONS` (distractor menu) in `scenario.py`. The
+  H2/N2 upset is limited to -0.05..-0.1 in live runs: stronger or longer upsets run the loop pressure to the
+  transmitter limit. Slow test `test_live_ranges.py`: each fault at its largest live magnitude stays in range and
+  the plant recovers.
+- Depends on `plantsim>=0.4,<0.5` (live mode, PlantSimCore ADR 0008).
+
 ## 0.2.0 (2026-12-02, tag ammsim-v0.2.0)
 - Depends on `plantsim>=0.3,<0.4` from `../PlantSimCore` in the same repo (PlantSimCore ADR 0007); CI runs
   from the repo root.

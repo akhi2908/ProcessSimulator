@@ -4,6 +4,10 @@ ProcessSimulator generates realistic **plant historian data** from dynamic model
 hidden faults, operator actions and data artifacts, plus a separate **answer key**. Its purpose is building and
 evaluating root cause analysis (RCA) and other process agents. Not modelled on any real plant or licensor.
 
+Two ways to get data: **batch** (a scenario run to a run folder, then replayed into a store) and **live**
+(the site runs all the time, with months of history from the first start and random events; `docs/live-mode.md`,
+the guide for applications that use the simulator).
+
 Read this file first (open decisions and next steps are in `ROADMAP.md`), then the package you are changing: its `README.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`
 (status and deferred work) and `docs/decisions/` (ADRs). Working rules are in `.claude/CLAUDE.md`.
 
@@ -11,7 +15,7 @@ Read this file first (open decisions and next steps are in `ROADMAP.md`), then t
 
 | Folder | Package / CLI | Contents |
 |---|---|---|
-| `PlantSimCore/` | `plantsim` / `plantsim` | Shared core. `unit.Unit` (the interface every unit implements), `tags`, `control` (PI, valve), `instruments` (noise, lag, drift, analyzer and lab sampling), `disturbances` (OU), `scenario` (YAML, fault shapes, run loop, answer key), `historian` (artifacts, swinging-door compression, 1-min grid, SQLite replay, `Historian` client), `streams` (unit coupling), `site` (site historian), `describe`, `cli` (`make_cli`), `app/` (Streamlit viewer, site viewer, DCS and P&ID renderers). Toy unit for tests: `tests/toyunit.py`. |
+| `PlantSimCore/` | `plantsim` / `plantsim` | Shared core. `unit.Unit` (the interface every unit implements), `tags`, `control` (PI, valve), `instruments` (noise, lag, drift, analyzer and lab sampling), `disturbances` (OU), `scenario` (YAML, fault shapes, run loop, answer key), `historian` (artifacts, swinging-door compression batch and streaming, 1-min grid, SQLite replay, `Historian` client), `streams` (unit coupling), `site` (site historian, `plantsim` CLI), `live` (live mode: engine, SQLite writer, command inbox), `faultgen` (random faults, actions, artifacts), `describe`, `cli` (`make_cli`), `app/` (Streamlit viewer, site viewer, DCS and P&ID renderers). Toy unit for tests: `tests/toyunit.py`. |
 | `AmmoniaSim/` | `ammsim` / `ammsim` | Ammonia synthesis loop: makeup gas, recycle compressor, three-bed quench converter, heat recovery, water cooler, separator, purge. 62 tags, 7 PI loops plus a speed controller, 5 faults. Exports streams for UreaSim. Exploration notebook `notebooks/explore.ipynb`. |
 | `UreaSim/` | `ureasim` / `ureasim` | CO2-stripping urea plant: CO2 compressor, NH3 storage, HP stripper, HP carbamate condenser with steam drum, reactor (3 stages), LP recirculation, vacuum evaporator to melt. 66 tags, 11 PI loops, 5 faults. Runs downstream of an AmmoniaSim run. `sites/demo.yaml` is the two-plant site. |
 
@@ -24,10 +28,10 @@ instruments + disturbances, `CONTROLLERS`, `Plant`), `tags.py` (tag registry), `
 ## Setup and commands
 
 One venv per package; install a unit together with the local core in one command (an unrelated `plantsim` exists
-on PyPI; the units' range `plantsim>=0.3,<0.4` excludes it):
+on PyPI; the units' range `plantsim>=0.4,<0.5` excludes it):
 ```
 python3 -m venv AmmoniaSim/.venv && AmmoniaSim/.venv/bin/pip install -e ./PlantSimCore -e "./AmmoniaSim[test]"
-python3 -m venv UreaSim/.venv && UreaSim/.venv/bin/pip install -e ./PlantSimCore -e "./UreaSim[test]"
+python3 -m venv UreaSim/.venv && UreaSim/.venv/bin/pip install -e ./PlantSimCore -e ./AmmoniaSim -e "./UreaSim[test]"   # AmmoniaSim too: the live site runs both
 python3 -m venv PlantSimCore/.venv && PlantSimCore/.venv/bin/pip install -e "./PlantSimCore[test]"
 ```
 Unit CLI (`ammsim` or `ureasim`, run from the unit folder with its venv):
@@ -39,6 +43,15 @@ streamlit run app/viewer.py -- --db runs/demo/live.sqlite  # P&ID, DCS, trends, 
 ```
 Site (several units in one store): `plantsim site-replay sites/demo.yaml --db runs/site.sqlite`, then
 `streamlit run <plantsim>/app/site_viewer.py -- --db runs/site.sqlite`.
+
+Live site (from `UreaSim/`, a venv with AmmoniaSim installed too: `pip install -e ../AmmoniaSim`):
+```
+plantsim live sites/live.yaml --out runs/live [--fresh] [--backfill-days 182.5] [--start T] [--until T|now]
+plantsim set runs/live UREA:TIC-701.SP 141 --user alice [--note ...]     # setpoint, mode or output change
+plantsim commands runs/live                                              # their status
+```
+Output: `site.sqlite` (the store), `commands.sqlite` (inbox), `key/answer_key.json` (hidden, grows),
+`state/checkpoint.pkl` (hidden). Details, store layout and the writer interface: `docs/live-mode.md`.
 
 Timings: AmmoniaSim 30 days ~4-5 min; UreaSim 30 days ~40 s; replay of both into a site store ~12 s.
 
@@ -113,11 +126,15 @@ h.query("PI-501", start=None, end=None, resample="5min")   # points, or mean of 
 h.latest()                                   # latest value of every tag
 h.events()                                   # setpoint and mode changes (operator entries)
 h.site()                                     # site store: {name, units:[{prefix, title, app, description}]}; else None
+h.phase()                                    # live store: 'backfill' | 'catchup' | 'live'; else None
+h.journal()                                  # live store: operator entries with user and note
 ```
+In a live store `latest()` is the snapshot table and `query()` ends with it, so trends reach `now()`.
 
 ## Answer-key isolation (do not break)
 
-An agent under evaluation gets a run folder **without `key/`**, or only the live store. The store and the
+An agent under evaluation gets a run folder **without `key/`**, or only the live store (live mode: never
+`key/` or `state/`; the inbox `commands.sqlite` is safe to share). The store and the
 `Historian` client never contain key content (tested). This repository's source also reveals the faults
 (`scenario.py`, `scenarios/*.yaml`): never give it to an agent being evaluated. The viewers show no fault overlay.
 `PROCESS_DESCRIPTION.md` describes physics only, not faults.
@@ -127,13 +144,17 @@ An agent under evaluation gets a run folder **without `key/`**, or only the live
 - **Physics or parameters**: values go in `params.py` with a source tag; record new sources or assumptions in
   `docs/references.md`; decisions in an ADR. AmmoniaSim has a golden snapshot (`pytest --update-golden
   tests/test_determinism.py` after an intentional change).
-- **A fault**: add it to the unit's `FAULTS` (with `evidence` tags), map it in `Plant.apply_faults` (an `Inputs`
-  factor or an instrument bias via `self.inst.bias`), and add its signature to `tests/test_faults.py`.
+- **A fault**: add it to the unit's `FAULTS` (with `evidence` tags and `live` ranges for the generator), map it in
+  `Plant.apply_faults` (an `Inputs` factor or an instrument bias via `self.inst.bias`), and add its signature to
+  `tests/test_faults.py`; `tests/test_live_ranges.py` checks its largest live magnitude.
+- **A distractor action**: add it to the unit's `ACTIONS` (`scenario.py`).
 - **A tag**: add it to `tags.py`, its true value in `Plant._true_values`, and place it exactly once in
   `app/dcs.py` and `app/pid.py` (tests enforce this).
 - **A unit**: implement `plantsim.unit.Unit` (see `PlantSimCore/tests/toyunit.py`, the smallest example, and
   `PlantSimCore/docs/ARCHITECTURE.md`); give it `app/dcs.py`, `app/pid.py`, `app/viewer.py`; add it to the root
-  CI workflow's `units` job.
+  CI workflow's `units` job. For live sites: an upstream plant has `streams()`, a downstream one `feed(row)`.
+- **The live store or writer interface**: a breaking change for consumers (`docs/live-mode.md`, PlantSimCore ADR
+  0009): avoid it; otherwise flag it in the changelog and that guide.
 - **The core**: run `sh PlantSimCore/scripts/test_units.sh` (and `-m slow`) before committing; an interface
   change bumps the minor version and updates every unit in the same commit (PlantSimCore ADR 0007).
 - Keep docs in step: the package's ARCHITECTURE (Mermaid diagram), PLAN (tick with the commit hash), CHANGELOG, and

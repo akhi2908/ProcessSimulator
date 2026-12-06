@@ -1,32 +1,47 @@
 # Roadmap: status, open decisions and next steps
 
-Last updated 2026-12-02. Every planned milestone is done: PlantSimCore (A-D), AmmoniaSim (1-14), UreaSim (0-9).
+Last updated 2026-12-05. Every planned milestone is done: PlantSimCore (A-D), AmmoniaSim (1-14), UreaSim (0-9).
 Releases: `plantsim-v0.3.0`, `ammsim-v0.2.0`, `ureasim-v0.1.0`. Each package's `docs/PLAN.md` keeps its own
 milestone record and "Later" list; this file is the repo-wide view. Update it when an item is decided or done.
 
-## 1. Open decision: "always current" data (pinned)
+## 1. Live mode for an always-running site (decided: option B; plan in review)
 
-**Today.** Data is made in batch: `<unit> generate` simulates a whole scenario (dates from its `start:`; the demos
-start 2025-06-01, 30 days) into a run folder. `replay` / `plantsim site-replay` then stream that finished run into
-the live SQLite store against a simulated clock (`--speed 1` real time, `600` = 10 min/s, `0` all at once). Viewers
-and the `Historian` client see data only up to that clock. Nothing is simulated during replay; it ends with the run;
-no one can interact; faults are all scripted in the scenario.
+**Request.** `docs/requests/ProcessSimulator-live-mode.md`, from PlantMind (a separate repo that consumes this
+one), 3 Dec 2026. PlantMind shows customers one plant that runs all the time; visitors see it as it is today,
+with its history. This replaces the pinned "always current" decision of 2026-12-02: option B (live mode) is chosen;
+option A (replay time shift) is dropped.
 
-**Options.**
-- **A. Replay time shift** (`--start now` on `replay`/`site-replay`, `--speed 1`): any existing run plays as if live
-  from now. Small core change. Runs out at the end of the run (or loops, repeating the same faults).
-- **B. Live mode** (a `live` command): plants step in real time indefinitely and write straight to the store; the
-  two-plant site runs in one process (ammonia feeds urea each minute). Faults random (types, sizes, timing, plus
-  artifacts) or from a relative-time scenario; the answer key grows in `key/` as faults happen. About one
-  milestone. Recommended if data must stay current. Also enables operator/agent inputs later.
+**Scope.**
+1. A `live` command that steps the two-plant site (AmmoniaSim feeding UreaSim each minute) in real time,
+   indefinitely, in one process, writing straight into a store.
+2. A seedable, configurable fault generator: random faults (type, magnitude, onset ramp, duration, spacing),
+   operator-action distractors and data artifacts (outages, stuck values, spikes).
+3. Setpoint, mode and output changes accepted while running, with a log of who changed what and when.
+4. An answer key in `key/` that grows as faults happen, isolated as today.
+5. Restart safety: resume from saved plant state, with no gap or duplicate data.
+6. History on day one: a backfill (default 6 months) run faster than real time, ending at the moment live mode
+   starts and continuing from the same plant state. The first 7 days are normal. Faults, artifacts and actions run
+   during the backfill, and the key covers it.
 
-**Questions to settle first.**
-1. Who consumes the data: a person watching, an agent acting in real time, or offline benchmarking (which wants
-   fixed, repeatable runs)?
-2. Faults scripted (repeatable, known key) or random (ongoing evaluation)?
-3. Must anyone change setpoints while it runs (needs B)?
-4. Must it look like a real plant system (OPC UA, a PI-like API) rather than SQLite? That changes the output
-   layer, not the simulation.
+**Done when.** The site runs 7 days unattended with random faults, artifacts and actions; a setpoint change
+while running visibly changes the response; a restart resumes cleanly; a fresh start gives 6 months of history
+ending at "now" with 7 fault-free days first and a smooth join to live data; batch `generate` and `replay` are
+unchanged.
+
+**Settled (owner, 2026-12-05).**
+- Speed: real time once caught up; faster only during the backfill and after a restart.
+- Output: the SQLite store and `Historian`, plus a writer interface (PlantSimCore ADR 0009) other apps implement
+  in their own repos (PlantMind writes TimescaleDB). No database code for other systems in this repo; the
+  simulator works on its own.
+- Fault rate: per unit, a 1-5 day fault after a quiet gap of 4 days on average (at least 1); no two faults at once
+  in a unit, the two units independent; an operator-action distractor about every 2 days per unit; artifacts at
+  the demo rates.
+- Long runs and schedules: the live engine with `--until`, random or scripted events. No run-folder export for
+  now; the store's layout is a documented contract (`tags` gains `instrument_class`).
+
+**Status.** Built and tested (PlantSimCore `docs/PLAN.md`, Part E; guide `docs/live-mode.md`). Open: UreaSim's
+NH3 storage fills after ~55 days of live running (no NH3 export is modelled), which blocks the 6-month history;
+needs the owner's choice of fix.
 
 ## 2. Suggested next work (not started)
 
