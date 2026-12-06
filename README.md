@@ -37,6 +37,7 @@ operator actions and artifacts, and setpoint changes accepted while it runs. Gui
 [`docs/live-mode.md`](docs/live-mode.md).
 ```
 cd UreaSim && .venv/bin/plantsim live sites/live.yaml --out runs/live     # backfill, then real time; Ctrl-C stops, rerun resumes
+.venv/bin/plantsim live sites/live.yaml --out runs/live --upgrade        # after updating the simulator: history kept
 .venv/bin/plantsim set runs/live UREA:TIC-701.SP 141 --user alice
 ```
 

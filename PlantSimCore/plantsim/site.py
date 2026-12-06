@@ -53,7 +53,7 @@ def _live(a):
     stopping = []
     for sig in (signal.SIGINT, signal.SIGTERM):          # finish the scan, write and checkpoint, then exit
         signal.signal(sig, lambda *_: stopping.append(1))
-    LiveSite(a.config, a.out, fresh=a.fresh, backfill_days=a.backfill_days, start=a.start,
+    LiveSite(a.config, a.out, fresh=a.fresh, backfill_days=a.backfill_days, start=a.start, upgrade=a.upgrade,
              log=lambda m: print(m, flush=True)).run(
         until=a.until, stop=lambda: bool(stopping))
 
@@ -80,6 +80,8 @@ def main(argv=None):
     lv.add_argument("config", help="live.yaml")
     lv.add_argument("--out", required=True, help="output folder: site.sqlite, commands.sqlite, key/, state/")
     lv.add_argument("--fresh", action="store_true", help="delete the folder's run and start again")
+    lv.add_argument("--upgrade", action="store_true",
+                    help="continue the folder's run with the current code and site file, keeping its history")
     lv.add_argument("--backfill-days", type=float, help="history before now on a fresh start (default: the file's)")
     lv.add_argument("--start", help="fresh start: history from this time (UTC) instead of --backfill-days")
     lv.add_argument("--until", help="stop at this time (UTC), or 'now' to stop when the backfill reaches the start")

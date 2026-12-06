@@ -64,4 +64,11 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       36 % (AMM) and 42 % (UREA) of the time, ~120 distractor actions per unit. Backfill took 11.5 min on one run
       and 2 h 40 min on another on the same machine (cause not found; the log has no wall-clock times).
 
+- [x] E7. Upgrades keep the history (ADR 0011): the resume refuses changed code (`state/code.json`);
+      `plantsim live --upgrade` continues with new code from the last checkpoint; users' setpoints and
+      `Plant.resume_from` carry over; UreaSim carries the NH3 inventory. Check: `test_live.py` (refused resume,
+      history kept point for point to the seam, key and journal marks, setpoints and state carried, normal
+      resume after); the 6-month store upgraded with no duplicate and no tag stepping more than 3.2 % of span
+      (without the carry-over LI-100 stepped 15 %). Core 67, AmmoniaSim 44 + 10 slow, UreaSim 59 + 20 slow passed.
+
 ## Later

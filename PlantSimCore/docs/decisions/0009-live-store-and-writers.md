@@ -9,6 +9,6 @@ used on restart) and `close()`. Commands come from an inbox with `pending()`, `m
 This repo ships `SQLiteWriter` (the store) and `SQLiteInbox` (`commands.sqlite`); a consumer writes its own in its
 own repo. The SQLite layout (tables `points`, `snapshot`, `tags` with `instrument_class`, `meta`, `journal`) is
 documented in `docs/live-mode.md` at the repo root and kept stable like the run folder.
-**Consequences.** No database code for other systems here. A consumer's writer must honour `rollback`, or restarts
+**Consequences.** (ADR 0011: `open` with `fresh=False` also adds new tags and updates the site record.) No database code for other systems here. A consumer's writer must honour `rollback`, or restarts
 leave duplicates. Changing the interface or the layout is a breaking change for consumers: flag it in the changelog
 and `docs/live-mode.md`.

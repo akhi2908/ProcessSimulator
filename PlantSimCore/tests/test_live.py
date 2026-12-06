@@ -244,3 +244,81 @@ def test_code_fingerprint_ignores_comments_and_docstrings(tmp_path, monkeypatch)
         (tmp_path / "fpmod.py").write_text(text)
         fps.append(L.code_fingerprint(["fpmod"])["fpmod"])
     assert fps[0] == fps[1] != fps[2]
+
+
+def test_upgrade_keeps_history_and_continues(tmp_path, monkeypatch):
+    """ADR 0011: --upgrade keeps the store and key up to the last checkpoint, restarts the plants there with the
+    current code, marks the seam in the journal and key, and then resumes normally."""
+    out = tmp_path / "out"
+    cfg = site(tmp_path, generator=dict(quiet_days=0.0, fault_gap_days=0.05, fault_gap_min_days=0.02), script={})
+    run_live(cfg, out, FakeClock(T0), backfill_days=1.0, until="now")
+    db = out / "site.sqlite"
+    before, key0 = points(db), json.loads((out / "key" / "answer_key.json").read_text())
+    seam = pd.Timestamp(key0["end"])
+    real = L.code_fingerprint
+    monkeypatch.setattr(L, "code_fingerprint", lambda mods: {**real(mods), "toyunit": "new code"})
+    with pytest.raises(ValueError, match="changed"):
+        L.LiveSite(cfg, out, clock=FakeClock(T0), log=lambda *_: None)
+    later = FakeClock(T0 + 3 * 3600)
+    s = run_live(cfg, out, later, upgrade=True, until=pd.Timestamp(later.t, unit="s", tz="UTC"))
+    after = points(db)
+    seam_ms = seam.value // 10**6
+    old = before[before.ts <= seam_ms].reset_index(drop=True)
+    pd.testing.assert_frame_equal(after[after.ts <= seam_ms].reset_index(drop=True), old)     # history kept
+    assert not after.duplicated(["tag", "ts"]).any()
+    assert after.ts.max() >= (later.t - 60) * 1000 and (after.ts > seam_ms).sum() > 0
+    j = table(db, "journal")
+    mark = j[j.tag == L.UPGRADE_TAG]
+    assert len(mark) == 1 and mark.ts.iloc[0] == seam_ms + s.s.dt_ms and mark.user.iloc[0] == L.UPGRADE_USER
+    key = json.loads((out / "key" / "answer_key.json").read_text())
+    assert key["start"] == key0["start"] and len(key["upgrades"]) == 1
+    assert key["upgrades"][0]["code"]["toyunit"] == "new code"
+    t0, cut = _iso(seam + pd.Timedelta(milliseconds=s.s.dt_ms)), 0
+    for p in ("A", "B"):
+        old_f, new_f = key0["units"][p]["faults"], key["units"][p]["faults"]
+        for f0, f in zip(old_f, new_f):                    # old faults kept; those running at the seam end there
+            if f0["end_utc"] > t0:
+                assert f == {**f0, "end_utc": t0, "cut_by_upgrade": True}
+                cut += 1
+            else:
+                assert f == f0
+        assert all(f["start_utc"] > key0["end"] for f in new_f[len(old_f):])
+    assert cut >= 1                                        # the toy faults last 1-5 days: one runs at the seam
+    run_live(cfg, out, FakeClock(T0 + 4 * 3600), until=pd.Timestamp(T0 + 4 * 3600, unit="s", tz="UTC"))  # resumes
+    assert json.loads((out / "key" / "answer_key.json").read_text())["upgrades"] == key["upgrades"]
+
+
+def _iso(ts):
+    return ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_writer_adds_new_tags_to_an_existing_store(tmp_path):
+    from plantsim import historian as H
+    from toyunit import TAGS
+    tags = H.prefix_tags(H.tags_table(TAGS), "A")
+    w = L.SQLiteWriter(tmp_path / "s.sqlite")
+    w.open(tags.iloc[:-1], dict(name="x"), 0, fresh=True)
+    w.close()
+    w.open(tags, dict(name="y"), 0, fresh=False)
+    w.close()
+    assert len(table(tmp_path / "s.sqlite", "tags")) == len(tags)
+    assert json.loads(table(tmp_path / "s.sqlite", "meta").set_index("key").value["site"])["name"] == "y"
+
+
+def test_upgrade_carries_users_setpoints_and_plant_state(tmp_path):
+    cfg = site(tmp_path, script={})
+    clock = FakeClock(T0)
+    out = tmp_path / "out"
+    run_live(cfg, out, clock, backfill_days=0.2, until=pd.Timestamp(T0 + 600, unit="s", tz="UTC"))
+    L.submit(out, "A:LIC-1.SP", 65, "alice", "raise the level")
+    run_live(cfg, out, clock, until=pd.Timestamp(T0 + 3 * 3600, unit="s", tz="UTC"))
+    last = json.loads((out / "state" / "last_values.json").read_text())
+    assert last["A"]["LIC-1.SP"] == 65 and set(last) == {"A", "B"}
+    seam = pd.Timestamp(json.loads((out / "key" / "answer_key.json").read_text())["end"])
+    run_live(cfg, out, clock, upgrade=True, until=pd.Timestamp(T0 + 4 * 3600, unit="s", tz="UTC"))
+    h = Historian(out / "site.sqlite")
+    after = seam + pd.Timedelta(seconds=10)
+    assert (h.query("A:LIC-1.SP", start=after).value == 65).all()                   # alice's setpoint kept
+    pv = h.query("A:LIC-1.PV", start=seam - pd.Timedelta("10min"), end=after + pd.Timedelta("10min"),
+                 resample="1min").set_index("timestamp").value.dropna()
+    assert abs(pv[after:].iloc[0] - pv[:seam].iloc[-1]) < 2                         # resume_from: no step

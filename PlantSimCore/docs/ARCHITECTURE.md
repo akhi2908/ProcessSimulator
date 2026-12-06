@@ -45,7 +45,8 @@ flowchart LR
     LIVE -->|SQLiteWriter| LDB[(live site.sqlite<br/>points, snapshot, journal)] --> HC
     LIVE -.consumer writer.-> EXT[(consumer's store)]
     INBOX[(commands.sqlite)] --> LIVE
-    LIVE --> LKEY[(key/answer_key.json,<br/>state/checkpoint.pkl)]
+    LIVE --> LKEY[(key/answer_key.json,<br/>state/checkpoint.pkl, code.json,<br/>last_values.json)]
+    LKEY -.upgrade: key, last values.-> LIVE
 ```
 
 ## The unit contract (`plantsim.unit.Unit`)
@@ -104,5 +105,9 @@ pickles its state (plants, generators, compressors, artifact windows, pending jo
 `key/answer_key.json`. On a restart it rolls the writer back to the checkpoint, replays commands handled since, and
 catches up; the simulation is deterministic, so the data is the same as without the restart. A resume is refused
 if the site file's sha256 or the code fingerprint (`code_fingerprint`: plantsim and each unit's package, comments and
-docstrings ignored; `state/code.json`) differs from the run's start. Guide for consumers:
+docstrings ignored; `state/code.json`) differs from the run's start. `upgrade=True` (ADR 0011) instead keeps the
+store and key up to the old key's end and builds new state there (`_new_state(at=(start_ms, k0))`: seeds from k0,
+generators from k0, compressor rows offset by `_Lane.k0`); it reapplies users' commands, calls the optional
+`Plant.resume_from(values)` with `state/last_values.json` (written at each checkpoint), cuts faults running at the
+seam, and journals a `SITE` entry. Guide for consumers:
 `docs/live-mode.md` at the repo root.

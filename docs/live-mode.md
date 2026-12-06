@@ -19,13 +19,14 @@ UreaSim/.venv/bin/pip install -e ./PlantSimCore -e ./AmmoniaSim -e "./UreaSim[te
 cd UreaSim
 .venv/bin/plantsim live sites/live.yaml --out runs/live
 ```
-The first start builds 6 months of history (about 10 minutes), then runs in real time. Stop it with Ctrl-C or
+The first start builds 6 months of history (about 12 minutes), then runs in real time. Stop it with Ctrl-C or
 SIGTERM: it finishes the current scan, writes and checkpoints. Run the same command again to resume.
 
 | Option | Meaning |
 |---|---|
 | `--out DIR` | Output folder (below). |
 | `--fresh` | Delete the folder's run and start again. Without it, a folder with a store but no checkpoint is refused. |
+| `--upgrade` | Continue the folder's run with the current simulator code and site file, keeping its history (see Upgrading). |
 | `--backfill-days N` | History before now on a fresh start (default: the site file's `backfill_days`, 182.5). |
 | `--start TIME` | Fresh start: history from this UTC time instead (a fixed, repeatable start). |
 | `--until TIME` | Stop at this UTC time. `now` stops when the backfill reaches the start moment (history only, no real time). |
@@ -41,6 +42,7 @@ physics for each plant).
 | `commands.sqlite` | Setpoint inbox. | Consumers write it (`plantsim set`, `submit()`). |
 | `key/answer_key.json` | Every fault, operator action and artifact so far. | Hidden: evaluation only. |
 | `state/checkpoint.pkl` | Plant, generator and compression state. | The engine only. It reveals the faults: never give it out. |
+| `state/code.json`, `state/last_values.json` | Fingerprint of the code the run uses; every tag's value at the last checkpoint. | The engine only (restart check, upgrades). |
 
 ## Time and phases
 
@@ -63,7 +65,7 @@ SQLite in WAL mode; open it read-only (`file:...?mode=ro`). Tables:
 | `snapshot` | `tag, ts, value, quality` | The latest value of every tag (time `meta.now`), not yet archived, like a historian's snapshot. During an outage: NULL, quality 2. |
 | `tags` | `tag, description, units, range_lo, range_hi, role, loop, dcs_node, instrument_class` | Tag dictionary. `role`: PV, SP, OP, MODE, IND. Names are unit-prefixed: `AMM:PI-501`, `UREA:FIC-102.SP`; loops and DCS nodes too (`AMM:LIC-501`, `UREA:NODE-B`); `loop` is empty for indicators. |
 | `meta` | `key, value` | `start` (ms, first scan), `now` (ms, latest scan), `end` (= now), `phase` (`backfill`, `catchup`, `live`), `mode` (`live`), `site` (JSON: name and per unit `prefix, title, app, description`, the unit's PROCESS_DESCRIPTION.md). |
-| `journal` | `ts, tag, previous, value, user, note` | Operator entries: setpoint, mode and output changes with who made them. Commands carry the submitting user; the simulated shift's own actions carry `operator`. |
+| `journal` | `ts, tag, previous, value, user, note` | Operator entries: setpoint, mode and output changes with who made them. Commands carry the submitting user; the simulated shift's own actions carry `operator`. An upgrade adds one entry: tag `SITE`, user `system`, `previous` and `value` NULL. |
 
 Rules for readers:
 - Read only up to `meta.now`. Rows after it can exist for a moment during a restart (they are rolled back).
@@ -118,9 +120,27 @@ checkpoint are applied again at the same scan. Result: no gap, no duplicate. Two
 - the simulator code: `plantsim` and each unit's package (`ammsim`, `ureasim`). Its fingerprint is in
   `state/code.json`; comments and docstrings don't count, any other code change does.
 
-A changed resume is refused. Then either go back to the old site file or code, or start fresh (`--fresh`): a new
-6-month backfill, about 12 minutes, and the old history is replaced. So upgrade the simulator of an always-running
-site only when you mean to rebuild its history.
+A changed resume is refused. Then go back to the old site file or code, upgrade (below: the history is kept), or
+start fresh (`--fresh`: a new 6-month backfill, about 12 minutes, replacing the history).
+
+## Upgrading (new simulator code, history kept)
+
+After installing a new simulator version, or changing the site file, run the same command once with `--upgrade`:
+```
+plantsim live sites/live.yaml --out runs/live --upgrade
+```
+Then run without it as usual. What happens (PlantSimCore ADR 0011):
+- The history up to the last checkpoint is kept; anything after it is deleted (at most ~10 minutes of plant time).
+- The plants restart there from normal operation with the new code, then catch up to now and run live.
+- Carried over: the users' latest setpoint, mode and output entries, and the slow states a unit takes over from the
+  old values (UreaSim: the NH3 storage inventory, LI-100). Not carried over: faults in progress (they end at the
+  seam) and the simulated shift's pending actions.
+- At the seam, controlled values may step by a few % of their span and settle within minutes. The journal marks it
+  (tag `SITE`, user `system`); the key lists it under `upgrades`.
+- New tags of the new version appear in the `tags` table and start at the seam; removed tags keep their history.
+
+So an always-running site can take every simulator release without losing its history. Analytics that look for
+steps should skip the minutes after a `SITE` journal entry.
 
 ## Plugging in your own storage (writer and inbox)
 
@@ -131,6 +151,7 @@ writer has four methods; `SQLiteWriter` in `plantsim/live.py` is the reference:
 class MyWriter:
     def open(self, tags, site, start_ms, fresh): ...
         # tags: DataFrame (columns of the tags table); site: dict as meta.site; fresh: start empty, else continue
+        # (and add tags new to your store and update tag details and the site record: an upgrade may bring new tags)
     def write(self, points, snapshot, journal, now_ms, phase): ...
         # one transaction. points: [(tag, ts_ms, value|None, quality)]; snapshot: same, the latest value per tag;
         # journal: [(ts_ms, tag, previous, value, user, note)]; then now = now_ms, phase = phase
@@ -159,10 +180,11 @@ Rewritten at every checkpoint. Not needed to use the data, and must not reach an
 site, seed, start, end (latest checkpoint), live_from (the start moment)
 units: {AMM: {faults: [...], operator_actions: [...], artifacts: {outages, stuck, spikes}}, UREA: {...}}
 commands: [{time_utc, tag, value, user, note}]      applied commands
+upgrades: [{time_utc, code, site_sha256}]             one per --upgrade: the seam and the code it started
 ```
 Fault entries have the batch key's fields (`type, start_utc, end_utc, magnitude, magnitude_units,
 onset_ramp_hours, root_cause, evidence_tags`), with unit-prefixed tags. `end_utc` is the planned end, so a fault
-in progress already shows it.
+in progress already shows it. A fault running at an upgrade ends at the seam and has `cut_by_upgrade: true`.
 
 ## What happens at random (and how to change it)
 
@@ -199,7 +221,7 @@ units:
 ## Long runs
 
 The engine never holds a run in memory, so years are fine: `plantsim live sites/live.yaml --out runs/long
---backfill-days 730 --until now` writes two years of history and stops (about 45 minutes, 6 GB). With `--start` the history
+--backfill-days 730 --until now` writes two years of history and stops (about 50 minutes, 6 GB). With `--start` the history
 starts at a fixed time instead. Batch `generate` remains for 30-day scenarios and run folders.
 
 ## Notes for PlantMind
@@ -211,3 +233,5 @@ starts at a fixed time instead. Batch `generate` remains for 30-day scenarios an
 - To load a finished long run instead, read `site.sqlite` (`points`, `tags`) up to `meta.now`, in chunks.
 - `instrument_class` is in the store's `tags` table.
 - The adapter never needs `key/` or `state/`.
+- Simulator upgrades: `--upgrade` keeps the history (see Upgrading). Seams are `SITE` entries in `journal`; a
+  version with new tags adds rows to `tags`, so read the tag list from the store rather than a fixed copy.

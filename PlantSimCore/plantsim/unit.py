@@ -19,7 +19,9 @@ class Unit:
 
     A Plant has step() -> measured tag vector (unit.tags order), set(tag, value) for operator entries and
     apply_faults([(fault_type, magnitude), ...]) called before every step with each scenario fault's
-    current magnitude (0 outside its window). An upstream plant has streams() -> dict of true stream values."""
+    current magnitude (0 outside its window). An upstream plant has streams() -> dict of true stream values.
+    Optional: resume_from(values) -> None, values = {tag: last measured value} of the run being upgraded
+    (`plantsim live --upgrade`, ADR 0011): set slow states that control doesn't restore, such as an inventory."""
     name: str
     title: str
     tags: list

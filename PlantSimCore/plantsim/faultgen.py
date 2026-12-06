@@ -32,7 +32,9 @@ class Generator:
     """One unit's event source. config: overrides of DEFAULTS; script: {faults, actions, outages, stuck} in the
     scenario format (days from the site start)."""
 
-    def __init__(self, unit, seed, config=None, script=None):
+    def __init__(self, unit, seed, config=None, script=None, start_day=0.0):
+        """start_day: the first day this generator runs (an upgraded site, live ADR 0011): no random event before it
+        and scripted events before it are dropped."""
         cfg = {**DEFAULTS, **(config or {})}
         unknown = set(cfg) - set(DEFAULTS)
         if unknown:
@@ -57,6 +59,7 @@ class Generator:
             + [dict(kind="outage", **o) for o in script.get("outages", [])]
             + [dict(kind="stuck", **s) for s in script.get("stuck", [])],
             key=self._day, reverse=True)                          # pop() from the end: earliest first
+        self.queue = [e for e in self.queue if self._day(e) >= start_day]
         for e in self.queue:          # scripted events fall on the scans a batch run would use (scenario.run, historian)
             if e["kind"] == "fault":  # a fault's shape is continuous in time: it starts at the first scan after start_day
                 e.setdefault("magnitude", unit.faults[e["type"]]["default"])
@@ -65,7 +68,7 @@ class Generator:
                 e["day"] = self._grid(e["day"])
             else:                     # outages and stuck readings start at the nearest scan
                 e["day"] = round(e["day"] * 86400 / self.dt) * self.dt / 86400
-        q, inf = cfg["quiet_days"], math.inf
+        q, inf = max(cfg["quiet_days"], start_day), math.inf
         on = cfg["random"]
         self.next = dict(
             fault=q + self._fault_gap() if on and self.faults else inf,

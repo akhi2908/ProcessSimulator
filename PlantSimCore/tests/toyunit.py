@@ -86,6 +86,9 @@ class Plant:
         """True outflow, for coupling tests."""
         return {"outflow_t_h": CV * self.valve.pos * np.sqrt(max(self.level, 0.0) / 100)}
 
+    def resume_from(self, values):
+        self.level = values.get("LIC-1.PV", self.level)
+
     def set(self, tag, value):
         loop, attr = tag.split(".")
         c = self.ctl[loop]

@@ -22,6 +22,10 @@ Output folder:
     key/answer_key.json  grows as events happen                         hidden, like a batch run's key/
     state/checkpoint.pkl plant and generator state                      hidden (it reveals the faults)
     state/code.json    fingerprint of the simulator code the run started with (a resume with other code is refused)
+    state/last_values.json  every tag's value at the last checkpoint, readable by any code version (for --upgrade)
+
+upgrade=True (`plantsim live --upgrade`, ADR 0011) continues an existing run with new code or a new site file: the
+history up to the last checkpoint is kept, the plants restart from normal operation there, and the key carries on.
 """
 import ast
 import hashlib
@@ -48,6 +52,7 @@ CHECKPOINT_SIM_S = 600           # checkpoint at most every 10 simulated minutes
 CHECKPOINT_WALL_S = 10           # ... and every 10 wall seconds
 CATCHUP_S = 60                   # more than this behind the wall clock: phase 'catchup'
 DISTRACTOR_USER = "operator"     # the journal's user for the generator's operator actions
+UPGRADE_TAG, UPGRADE_USER = "SITE", "system"   # the journal entry marking an upgrade
 
 
 # ---------------------------------------------------------------- config
@@ -113,7 +118,8 @@ class SQLiteWriter:
 
     def open(self, tags, site, start_ms, fresh):
         """tags: DataFrame with historian.TAG_COLUMNS (prefixed names); site: the site record (Historian.site());
-        fresh: start an empty store (else continue the existing one)."""
+        fresh: start an empty store (else continue the existing one: tags new to it are added and the tag
+        details and site record updated, so an upgraded site's store describes its current code)."""
         if fresh:
             for p in (self.db, self.db.with_name(self.db.name + "-wal"), self.db.with_name(self.db.name + "-shm")):
                 p.unlink(missing_ok=True)
@@ -121,14 +127,14 @@ class SQLiteWriter:
         self.con = sqlite3.connect(self.db)
         self.con.execute("PRAGMA journal_mode=WAL")
         self.con.executescript(H.SCHEMA)
-        if fresh:
-            with self.con:
-                self.con.executemany(
-                    f"INSERT INTO tags ({','.join(H.TAG_COLUMNS)}) VALUES ({','.join('?' * len(H.TAG_COLUMNS))})",
-                    tags[H.TAG_COLUMNS].fillna("").itertuples(index=False, name=None))
+        with self.con:
+            self.con.executemany(
+                f"INSERT OR REPLACE INTO tags ({','.join(H.TAG_COLUMNS)}) VALUES ({','.join('?' * len(H.TAG_COLUMNS))})",
+                tags[H.TAG_COLUMNS].fillna("").itertuples(index=False, name=None))
+            self.con.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)", [("mode", "live"), ("site", json.dumps(site))])
+            if fresh:
                 self.con.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)",
-                                     [("start", str(start_ms)), ("end", str(start_ms)), ("now", str(start_ms)),
-                                      ("mode", "live"), ("site", json.dumps(site))])
+                                     [("start", str(start_ms)), ("end", str(start_ms)), ("now", str(start_ms))])
 
     def write(self, points, snapshot, journal, now_ms, phase):
         """One transaction. points: [(tag, ts_ms, value or None, quality)] archived points; snapshot: the latest
@@ -223,6 +229,7 @@ class _Lane:
         self.prefix, self.upstream = spec["prefix"], spec["upstream"]
         self.plant, self.gen = plant, gen
         self.comp = H.StreamCompressor(unit.tags)
+        self.k0 = 0                                        # scan of the compressor's first row (an upgrade's seam)
         self.last = None                                   # latest row (float32, artifacts applied)
         self.last_bad = np.zeros(n, dtype=bool)
         self.bad_until = np.zeros(n, dtype=np.int64)       # outage: bad while k < bad_until
@@ -245,17 +252,22 @@ class LiveSite:
     its contents); otherwise the site resumes from out/state/checkpoint.pkl."""
 
     def __init__(self, config, out, writer=None, inbox=None, fresh=False, backfill_days=None, start=None,
-                 clock=time.time, sleep=time.sleep, log=print):
+                 clock=time.time, sleep=time.sleep, log=print, upgrade=False):
         self.cfg = load_config(config)
         self.units = [u["unit"] for u in self.cfg["units"]]
         self.out = Path(out)
         self.clock, self.sleep, self.log = clock, sleep, log
         self.ckpt = self.out / "state" / "checkpoint.pkl"
         store = self.out / "site.sqlite"
+        key_file = self.out / "key" / "answer_key.json"
+        if fresh and upgrade:
+            raise ValueError("fresh and upgrade exclude each other")
+        if upgrade and not key_file.exists():
+            raise ValueError(f"{self.out} has no live run to upgrade (no key/answer_key.json)")
         if fresh:
             for p in [self.ckpt, self.out / "key" / "answer_key.json", self.out / "commands.sqlite"]:
                 p.unlink(missing_ok=True)
-        elif not self.ckpt.exists() and store.exists():
+        elif not upgrade and not self.ckpt.exists() and store.exists():
             raise ValueError(f"{self.out} has a store but no checkpoint: start with fresh=True (--fresh) to replace it")
         (self.out / "state").mkdir(parents=True, exist_ok=True)
         (self.out / "key").mkdir(parents=True, exist_ok=True)
@@ -267,12 +279,15 @@ class LiveSite:
                                                        description=u["unit"].describe()) for u in self.cfg["units"]])
         self.code = code_fingerprint([u["module"] for u in self.cfg["units"]])
         code_file = self.out / "state" / "code.json"
-        if self.ckpt.exists():
+        if upgrade:
+            self._upgrade(json.loads(key_file.read_text()), site)
+            code_file.write_text(json.dumps(self.code, indent=2))
+        elif self.ckpt.exists():
             old = json.loads(code_file.read_text()) if code_file.exists() else {}
             changed = sorted(n for n in self.code if old.get(n) != self.code[n])
             if changed:
                 raise ValueError(f"the simulator code ({', '.join(changed)}) changed since this run started: go back "
-                                 "to that code, or start fresh (--fresh)")
+                                 "to that code, or start fresh (--fresh), or continue with this code keeping the history (--upgrade)")
             self.s = pickle.loads(self.ckpt.read_bytes())
             if self.s.sha256 != self.cfg["sha256"]:
                 raise ValueError("the site file changed since this run started: restore it, or start fresh")
@@ -291,8 +306,55 @@ class LiveSite:
         self.names = [[f"{u['prefix']}:{t.name}" for t in u["unit"].tags] for u in self.cfg["units"]]
         self._ckpt_wall, self._ckpt_k = self.clock(), self.s.k
 
+    def _upgrade(self, old, site):
+        """Continue the run in the folder with the current code and site file (ADR 0011). The old run's state can't
+        be loaded by new code, so the plants restart from normal operation at the old key's end (its last
+        checkpoint); the store is cut back to there and the key carries on."""
+        start_ms, seam_ms = H._ms(pd.Timestamp(old["start"])), H._ms(pd.Timestamp(old["end"]))
+        self.writer.open(self.tags, site, start_ms, fresh=False)
+        self.writer.rollback(seam_ms)
+        dt_ms = int(round(self.units[0].dt * 1000))
+        k0 = (seam_ms - start_ms) // dt_ms + 1
+        self.s = self._new_state(None, None, at=(start_ms, k0))
+        t0 = _iso(self._t(k0))
+        for lane in self.s.lanes:
+            key = old["units"].get(lane.prefix)
+            if key is None:
+                continue
+            for f in key["faults"]:
+                if f["end_utc"] > t0:                      # cut by the upgrade: the new plants start fault-free
+                    f["end_utc"], f["cut_by_upgrade"] = t0, True
+            lane.key = key
+        self.s.commands = old.get("commands", [])
+        values_file = self.out / "state" / "last_values.json"
+        values = json.loads(values_file.read_text()) if values_file.exists() else {}
+        last_cmd = {}                                       # users' latest setpoint, mode and output entries
+        for c in self.s.commands:
+            last_cmd.pop(c["tag"], None)
+            last_cmd[c["tag"]] = c["value"]
+        for lane in self.s.lanes:
+            if lane.prefix in values and hasattr(lane.plant, "resume_from"):
+                lane.plant.resume_from({k: v for k, v in values[lane.prefix].items() if v is not None})
+            for tag, value in last_cmd.items():
+                if tag.split(":", 1)[0] == lane.prefix:
+                    try:
+                        lane.plant.set(tag.split(":", 1)[1], value)
+                    except (ValueError, KeyError):
+                        pass
+        self.s.retired = {p: k for p, k in old["units"].items() if p not in {ln.prefix for ln in self.s.lanes}}
+        self.s.upgrades = old.get("upgrades", []) + [dict(time_utc=t0, code=self.code, site_sha256=self.cfg["sha256"])]
+        self.s.journal.append((k0, (self._t(k0), UPGRADE_TAG, None, None, UPGRADE_USER,
+                                    "simulator upgraded: plants restarted from normal operation, with the "
+                                    "users' setpoints and modes and the inventories the plant carries over")))
+        self.replay = {}                                    # commands handled after the seam: again, on the new code
+        for cid, ms, tag, value, user, note in self.inbox.handled_after(seam_ms):
+            self.replay.setdefault(max(k0, (ms - start_ms) // dt_ms), []).append((cid, tag, value, user, note))
+        self.log(f"upgraded: history kept to {_iso(seam_ms)}, new code from {t0}")
+
     # ---- state
-    def _new_state(self, backfill_days, start):
+    def _new_state(self, backfill_days, start, at=None):
+        """at=(start_ms, k0): an upgraded run's state, starting at scan k0 of the existing history (fresh plants,
+        seeds and generators derived from k0 so the new noise doesn't repeat the old)."""
         cfg = self.cfg
         s = _State()
         s.sha256 = cfg["sha256"]
@@ -301,28 +363,38 @@ class LiveSite:
             raise ValueError("every unit of a live site needs the same scan time")
         now_ms = int(self.clock() * 1000) // 60000 * 60000           # the start moment, on a whole minute
         s.live_ms = now_ms
-        if start is not None:
+        k0 = 0
+        if at is not None:
+            s.start_ms, k0 = at
+            s.live_ms = s.start_ms + k0 * s.dt_ms                     # no backfill: catch up from the seam
+        elif start is not None:
             s.start_ms = H._ms(pd.Timestamp(start).tz_localize("UTC") if pd.Timestamp(start).tz is None
                                else pd.Timestamp(start))
         else:
             days = cfg["backfill_days"] if backfill_days is None else backfill_days
             s.start_ms = (now_ms - int(round(days * 86400000))) // 60000 * 60000
-        st = pd.Timestamp(s.start_ms, unit="ms", tz="UTC")
-        hour0 = (st.hour + st.minute / 60 + cfg["utc_offset_hours"]) % 24
-        s.k, s.lanes, s.journal, s.commands = 0, [], [], []
+        st = pd.Timestamp(s.start_ms + k0 * s.dt_ms, unit="ms", tz="UTC")
+        hour0 = (st.hour + st.minute / 60 + st.second / 3600 + cfg["utc_offset_hours"]) % 24
+        s.k, s.lanes, s.journal, s.commands, s.upgrades, s.retired = k0, [], [], [], [], {}
         streams = {}
         for spec in cfg["units"]:
             unit = spec["unit"]
+            seed, gen_seed = spec["seed"], spec["gen_seed"]
+            if k0:
+                seed = int(np.random.SeedSequence([seed, k0]).generate_state(1)[0])
+                gen_seed = np.random.SeedSequence([int(gen_seed.generate_state(1)[0]), k0])
             if spec["upstream"]:
-                plant = unit.make_plant(seed=spec["seed"], start_hour_local=hour0,
+                plant = unit.make_plant(seed=seed, start_hour_local=hour0,
                                         streams=pd.DataFrame([streams[spec["upstream"]]]))
                 if not hasattr(plant, "feed"):
                     raise ValueError(f"{spec['prefix']}: a downstream unit's plant needs feed(row)")
             else:
-                plant = unit.make_plant(seed=spec["seed"], start_hour_local=hour0)
+                plant = unit.make_plant(seed=seed, start_hour_local=hour0)
             if hasattr(plant, "streams"):
                 streams[spec["prefix"]] = plant.streams()
-            s.lanes.append(_Lane(spec, plant, Generator(unit, spec["gen_seed"], spec["generator"], spec["script"])))
+            s.lanes.append(_Lane(spec, plant, Generator(unit, gen_seed, spec["generator"], spec["script"],
+                                                        start_day=k0 * s.dt_ms / 86400000)))
+            s.lanes[-1].k0 = k0
         return s
 
     def _t(self, k):
@@ -334,7 +406,13 @@ class LiveSite:
         os.replace(tmp, self.ckpt)
         key = dict(site=self.cfg["name"], seed=self.cfg["seed"], start=_iso(self.s.start_ms),
                    end=_iso(self._t(self.s.k - 1)), live_from=_iso(self.s.live_ms),
-                   units={ln.prefix: ln.key for ln in self.s.lanes}, commands=self.s.commands)
+                   units={**self.s.retired, **{ln.prefix: ln.key for ln in self.s.lanes}}, commands=self.s.commands,
+                   upgrades=self.s.upgrades)
+        last = {ln.prefix: {n.split(":", 1)[1]: (None if b else float(x)) for n, x, b in zip(names, ln.last, ln.last_bad)}
+                for ln, names in zip(self.s.lanes, self.names) if ln.last is not None}
+        tmp = self.out / "state" / "last_values.json.tmp"
+        tmp.write_text(json.dumps(last))
+        os.replace(tmp, self.out / "state" / "last_values.json")
         tmp = self.out / "key" / "answer_key.json.tmp"
         tmp.write_text(json.dumps(key, indent=2))
         os.replace(tmp, self.out / "key" / "answer_key.json")
@@ -440,7 +518,7 @@ class LiveSite:
             if lane.rows:
                 rows, cols, vals, q = lane.comp.push(np.array(lane.rows), np.array(lane.bads))
                 lane.rows, lane.bads = [], []
-                ts = self.s.start_ms + rows * self.s.dt_ms
+                ts = self.s.start_ms + (lane.k0 + rows) * self.s.dt_ms
                 v = np.where(np.isnan(vals), None, vals.astype(float))
                 points += list(zip(np.array(names)[cols].tolist(), ts.tolist(), v.tolist(), q.astype(int).tolist()))
             if lane.last is not None:

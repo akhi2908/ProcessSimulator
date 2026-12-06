@@ -58,6 +58,14 @@ class Plant:
         given before the step. Replaces the streams a batch run passes to the constructor."""
         self.up = (np.array([row["makeup_h2_kmol_h"]]), np.array([row["nh3_product_t_h"]]))
 
+    def resume_from(self, values):
+        """Live upgrade (PlantSimCore ADR 0011): carry the NH3 inventory over from the old run (the other states are
+        controlled and settle in minutes). A ship loading at the seam starts its parcel again."""
+        if "LI-100" in values:
+            self.proc.nh3_store = values["LI-100"] / 100 * P.NH3_STORE_CAP_T
+        if values.get("FI-105", 0) > 1:
+            self.proc.ship_loaded = 0.0
+
     def apply_faults(self, faults):
         """faults: [(fault type, current magnitude)] from the scenario, applied to this step."""
         m = dict(strip=0.0, cond=0.0, co2_cap=0.0, evap_res=0.0, bias={})

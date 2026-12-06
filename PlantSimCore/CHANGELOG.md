@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Live upgrades keep the history (ADR 0011): `plantsim live --upgrade` / `LiveSite(upgrade=True)`. New:
+  `state/last_values.json`, optional `Plant.resume_from(values)`, `Generator(start_day=)`, key `upgrades` and
+  `cut_by_upgrade`, journal `SITE` entries. `SQLiteWriter.open(fresh=False)` adds new tags and updates the site.
 - Live mode refuses to resume with changed simulator code: a fingerprint of `plantsim` and each unit's package
   (comments and docstrings ignored) is kept in `state/code.json` and checked on resume, as the site file is. A
   checkpoint was plant state from the old code, so a resume could fail or mix two models in one store.

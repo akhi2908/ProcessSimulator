@@ -41,7 +41,9 @@ unchanged.
 
 **Status.** Built and tested (PlantSimCore `docs/PLAN.md`, Part E; guide `docs/live-mode.md`). The 6-month acceptance run
 passes. Two fixes came out of it: surplus NH3 leaves by ship (UreaSim ADR 0014, new tag `UREA:FI-105`, which
-consumers with a fixed tag list must add) and transmitters are recalibrated every 60 days (PlantSimCore ADR 0010).
+consumers with a fixed tag list must add) and transmitters are recalibrated every 60 days (PlantSimCore ADR 0010). Upgrades keep a site's history:
+`plantsim live --upgrade` (PlantSimCore ADR 0011), because PlantMind runs analytics on it; a plain restart with
+changed code is refused.
 
 ## 2. Suggested next work (not started)
 
