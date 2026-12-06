@@ -21,7 +21,9 @@ Output folder:
     commands.sqlite    setpoint inbox (submit(), `plantsim set`)         consumers may write this
     key/answer_key.json  grows as events happen                         hidden, like a batch run's key/
     state/checkpoint.pkl plant and generator state                      hidden (it reveals the faults)
+    state/code.json    fingerprint of the simulator code the run started with (a resume with other code is refused)
 """
+import ast
 import hashlib
 import importlib
 import json
@@ -65,7 +67,7 @@ def load_config(path):
         module, attr = u["unit"].split(":")
         unit = getattr(importlib.import_module(module), attr)
         seed = u.get("seed", int(np.random.SeedSequence([d.get("seed", 0), i]).generate_state(1)[0]))
-        units.append(dict(prefix=u["prefix"], unit=unit, title=u.get("title", unit.title), seed=seed,
+        units.append(dict(prefix=u["prefix"], unit=unit, module=module, title=u.get("title", unit.title), seed=seed,
                           gen_seed=np.random.SeedSequence([d.get("seed", 0), i, 1]),
                           app=str((path.parent / u["app"]).resolve()) if u.get("app") else None,
                           upstream=u.get("upstream"), generator={**d.get("generator", {}), **u.get("generator", {})},
@@ -74,6 +76,26 @@ def load_config(path):
     return dict(name=d["name"], seed=d.get("seed", 0), utc_offset_hours=d.get("utc_offset_hours", 0.0),
                 backfill_days=d.get("backfill_days", 182.5), units=units,
                 sha256=hashlib.sha256(text.encode()).hexdigest())
+
+
+def code_fingerprint(modules):
+    """{package: sha256} of the simulator code: plantsim and the top-level package of each unit module (a plain
+    module: its file). Comments, docstrings and layout are ignored, so only a change to the code itself counts."""
+    out = {}
+    for name in sorted({"plantsim", *(m.split(".")[0] for m in modules)}):
+        mod = importlib.import_module(name)
+        files = sorted(Path(mod.__path__[0]).rglob("*.py")) if hasattr(mod, "__path__") else [Path(mod.__file__)]
+        h = hashlib.sha256()
+        for f in files:
+            tree = ast.parse(f.read_text())
+            for node in ast.walk(tree):
+                body = getattr(node, "body", None)
+                if (isinstance(body, list) and body and isinstance(body[0], ast.Expr)
+                        and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str)):
+                    node.body = body[1:] or [ast.Pass()]
+            h.update(f.name.encode() + ast.dump(tree).encode())
+        out[name] = h.hexdigest()
+    return out
 
 
 def _iso(ms):
@@ -243,7 +265,14 @@ class LiveSite:
                               ignore_index=True)
         site = dict(name=self.cfg["name"], units=[dict(prefix=u["prefix"], title=u["title"], app=u["app"],
                                                        description=u["unit"].describe()) for u in self.cfg["units"]])
+        self.code = code_fingerprint([u["module"] for u in self.cfg["units"]])
+        code_file = self.out / "state" / "code.json"
         if self.ckpt.exists():
+            old = json.loads(code_file.read_text()) if code_file.exists() else {}
+            changed = sorted(n for n in self.code if old.get(n) != self.code[n])
+            if changed:
+                raise ValueError(f"the simulator code ({', '.join(changed)}) changed since this run started: go back "
+                                 "to that code, or start fresh (--fresh)")
             self.s = pickle.loads(self.ckpt.read_bytes())
             if self.s.sha256 != self.cfg["sha256"]:
                 raise ValueError("the site file changed since this run started: restore it, or start fresh")
@@ -256,6 +285,7 @@ class LiveSite:
         else:
             self.s = self._new_state(backfill_days, start)
             self.writer.open(self.tags, site, self.s.start_ms, fresh=True)
+            code_file.write_text(json.dumps(self.code, indent=2))
             self.replay = {}
             self.log(f"fresh start: history from {_iso(self.s.start_ms)}, live from {_iso(self.s.live_ms)}")
         self.names = [[f"{u['prefix']}:{t.name}" for t in u["unit"].tags] for u in self.cfg["units"]]

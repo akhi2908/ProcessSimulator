@@ -51,7 +51,8 @@ plantsim set runs/live UREA:TIC-701.SP 141 --user alice [--note ...]     # setpo
 plantsim commands runs/live                                              # their status
 ```
 Output: `site.sqlite` (the store), `commands.sqlite` (inbox), `key/answer_key.json` (hidden, grows),
-`state/checkpoint.pkl` (hidden). Details, store layout and the writer interface: `docs/live-mode.md`.
+`state/checkpoint.pkl` (hidden). A restart resumes from the checkpoint; it is refused if the site file or the
+simulator code changed since the run started (then `--fresh`: a new backfill). Details, store layout and the writer interface: `docs/live-mode.md`.
 
 Timings: AmmoniaSim 30 days ~4-5 min; UreaSim 30 days ~40 s; replay of both into a site store ~12 s.
 

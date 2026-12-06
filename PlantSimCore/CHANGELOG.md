@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Live mode refuses to resume with changed simulator code: a fingerprint of `plantsim` and each unit's package
+  (comments and docstrings ignored) is kept in `state/code.json` and checked on resume, as the site file is. A
+  checkpoint was plant state from the old code, so a resume could fail or mix two models in one store.
 - Instruments are recalibrated every 60 days (ADR 0010): drift is reset, first between day 30 and 60 per tag, so
   runs of up to 30 days are unchanged and drift stays bounded in long live runs (a 6-month run had pinned
   AmmoniaSim's AI-103 at 0).

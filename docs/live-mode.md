@@ -113,8 +113,14 @@ changes to the same setpoint.
 The engine checkpoints every 10 minutes of plant time (at most every 10 wall seconds while backfilling). After a
 crash or stop it loads the checkpoint, deletes anything the store holds after it, recomputes from the checkpoint
 (the same data: the simulation is deterministic) and catches up to the wall clock. Commands handled after the
-checkpoint are applied again at the same scan. Result: no gap, no duplicate. The site file must not change
-between restarts (checked); start fresh to change it.
+checkpoint are applied again at the same scan. Result: no gap, no duplicate. Two things must not change between restarts, and both are checked:
+- the site file (seed, units, generator settings);
+- the simulator code: `plantsim` and each unit's package (`ammsim`, `ureasim`). Its fingerprint is in
+  `state/code.json`; comments and docstrings don't count, any other code change does.
+
+A changed resume is refused. Then either go back to the old site file or code, or start fresh (`--fresh`): a new
+6-month backfill, about 12 minutes, and the old history is replaced. So upgrade the simulator of an always-running
+site only when you mean to rebuild its history.
 
 ## Plugging in your own storage (writer and inbox)
 

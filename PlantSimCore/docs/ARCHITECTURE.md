@@ -102,5 +102,7 @@ holds each tag's latest value). Blocks are one hour while backfilling or catchin
 pickles its state (plants, generators, compressors, artifact windows, pending journal entries) to
 `state/checkpoint.pkl` every 10 simulated minutes (and at least 10 wall seconds apart) and rewrites
 `key/answer_key.json`. On a restart it rolls the writer back to the checkpoint, replays commands handled since, and
-catches up; the simulation is deterministic, so the data is the same as without the restart. Guide for consumers:
+catches up; the simulation is deterministic, so the data is the same as without the restart. A resume is refused
+if the site file's sha256 or the code fingerprint (`code_fingerprint`: plantsim and each unit's package, comments and
+docstrings ignored; `state/code.json`) differs from the run's start. Guide for consumers:
 `docs/live-mode.md` at the repo root.

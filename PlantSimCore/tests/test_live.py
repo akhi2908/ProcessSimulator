@@ -219,3 +219,28 @@ def test_site_viewer_renders_a_live_store(tmp_path):
     for view in ("DCS", "Trends", "Physics"):
         at.radio[0].set_value(view).run()
         assert not at.exception, view
+
+
+def test_resume_with_changed_code_is_refused(tmp_path, monkeypatch):
+    out = tmp_path / "out"
+    cfg = site(tmp_path, script={})
+    run_live(cfg, out, FakeClock(T0), backfill_days=0.01, until="now")
+    code = json.loads((out / "state" / "code.json").read_text())
+    assert set(code) == {"plantsim", "toyunit"}
+    L.LiveSite(cfg, out, clock=FakeClock(T0), log=lambda *_: None)                  # same code: resumes
+    real = L.code_fingerprint
+    monkeypatch.setattr(L, "code_fingerprint", lambda mods: {**real(mods), "toyunit": "other"})
+    with pytest.raises(ValueError, match=r"code \(toyunit\) changed"):
+        L.LiveSite(cfg, out, clock=FakeClock(T0), log=lambda *_: None)
+    run_live(cfg, out, FakeClock(T0), fresh=True, backfill_days=0.01, until="now")  # a fresh start takes it
+
+
+def test_code_fingerprint_ignores_comments_and_docstrings(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(tmp_path)
+    src = 'def f(x):\n    return x + 1\n'
+    fps = []
+    for text in [src, '"""Doc."""\n# note\ndef f(x):\n    """Adds one."""\n\n    return x + 1  # +1\n',
+                 src.replace("+ 1", "+ 2")]:
+        (tmp_path / "fpmod.py").write_text(text)
+        fps.append(L.code_fingerprint(["fpmod"])["fpmod"])
+    assert fps[0] == fps[1] != fps[2]
