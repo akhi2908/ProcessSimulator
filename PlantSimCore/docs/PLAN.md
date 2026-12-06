@@ -57,7 +57,7 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       AmmoniaSim and UreaSim fault ranges at their largest magnitude stay in range and recover; UreaSim 14-day live
       site test. Real site: 60 days of backfill in 3 min 24 s (6.6 M points, 72 B/point); a real-time run took a
       setpoint at the next scan and resumed after SIGTERM and 6 minutes down with no gap or duplicate.
-      E6 (commit after 7a17dd7): the first 6-month run found storage filling (UreaSim ADR 0014: NH3 export by ship,
+      E6 (476b1f5): the first 6-month run found storage filling (UreaSim ADR 0014: NH3 export by ship,
       FI-105) and AMM:AI-103 drifting to 0 (ADR 0010: recalibration every 60 days). Rerun with both: 182.5 days
       of history to now, 20 M points, 1.46 GB, no duplicates; first event on day 8; FIC-102.SP every 10 s across
       backfill, catch-up and live; no measured tag at a range limit (LI-100 37-81 %, AI-103 0.5-17 ppm); faults
