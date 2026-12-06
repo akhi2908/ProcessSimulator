@@ -11,7 +11,7 @@ INSTRUMENTS = [
     ("ind", "FI-103", 130, 90, "r"), ("ind", "FI-100", 40, 250, "r"), ("ctl", "PIC-100", 260, 300, "r"),
     ("ind", "FI-101", 440, 230, "l"),
     # NH3 storage and feed
-    ("ind", "FI-104", 60, 345, "r"), ("ind", "LI-100", 230, 470, "r"), ("ctl", "FIC-102", 300, 670, "r"),
+    ("ind", "FI-104", 60, 345, "r"), ("ind", "LI-100", 230, 470, "r"), ("ind", "FI-105", 50, 640, "r"), ("ctl", "FIC-102", 300, 670, "r"),
     # HP stripper
     ("ctl", "FIC-301", 700, 460, "r"), ("ctl", "LIC-301", 500, 520, "l"), ("ind", "FI-301", 640, 650, "r"),
     # HP carbamate condenser and steam drum
@@ -59,6 +59,7 @@ def _process():
     s.append(text(20, 378, "NH3 FROM AMMONIA PLANT", 10, color=DIM))
     s.append(pipe((20, 390), (110, 390), (110, 420)))
     s.append(_vessel(40, 420, 140, 140, "T-100", "NH3 storage", rx=40))
+    s.append(pipe((70, 560), (70, 700), (20, 700)) + text(20, 720, "NH3 TO SHIPS", 10, color=DIM))
     s.append(pipe((110, 560), (110, 600), (289, 600), arrow=False) + pipe((311, 600), (880, 600), (880, 310)))
     # reactor R-201 and its effluent to the top of the HP stripper
     s.append(_vessel(1400, 120, 80, 360, "R-201", "reactor", rx=36))

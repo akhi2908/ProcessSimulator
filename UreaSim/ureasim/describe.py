@@ -32,6 +32,8 @@ def build():
         ("CO2 compressor suction", f"{P.P_CO2_HDR} bar a, vent above {P.P_CO2_VENT} bar a, "
                                    f"capacity {100 * P.CO2_COMP_MAX:.0f} % of design"),
         ("NH3 storage", f"{P.NH3_STORE_CAP_T:,.0f} t"),
+        ("NH3 export by ship", f"{P.NH3_SHIP_PARCEL_T:,.0f} t at {P.NH3_SHIP_RATE_TH:.0f} t/h from "
+                               f"{100 * P.NH3_SHIP_START:.0f} % storage"),
         ("DCS scan", f"{P.DT:.0f} s"),
     ]
     return build_description("Urea synthesis and evaporation", "ureasim", FLOWSHEET, design, TEMPLATE, CONTROLLERS,

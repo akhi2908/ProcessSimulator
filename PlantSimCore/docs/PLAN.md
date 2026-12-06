@@ -50,14 +50,18 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       run.
 - [x] E5. Setpoint input (`plantsim set`, inbox, journal). Check: a setpoint change moves the process; rejected
       commands are logged with a reason; replayed after a restart.
-- [ ] E6. Docs for consumers (AGENTS.md, `docs/live-mode.md`), ADRs, and the acceptance runs: 6 months of history
+- [x] E6. Docs for consumers (AGENTS.md, `docs/live-mode.md`), ADRs, and the acceptance runs: 6 months of history
       ending at now, first 7 days quiet, smooth join to live; restart; 7+ days of events.
-      E1-E5 (commit pending): core 61 passed (streamed = batch points; scripted live run = batch `generate`
+      E1-E5 (7a17dd7): core 61 passed (streamed = batch points; scripted live run = batch `generate`
       point for point; backfill-to-real-time and crash-restart runs identical to uninterrupted ones; commands);
       AmmoniaSim and UreaSim fault ranges at their largest magnitude stay in range and recover; UreaSim 14-day live
       site test. Real site: 60 days of backfill in 3 min 24 s (6.6 M points, 72 B/point); a real-time run took a
       setpoint at the next scan and resumed after SIGTERM and 6 minutes down with no gap or duplicate.
-      E6 open: the 6-month acceptance run is blocked by UreaSim's NH3 storage filling (LI-100 reaches 100 % after
-      ~55 days: ~19 t/h more NH3 arrives than the urea plant uses; no export modelled). Decision needed.
+      E6 (commit after 7a17dd7): the first 6-month run found storage filling (UreaSim ADR 0014: NH3 export by ship,
+      FI-105) and AMM:AI-103 drifting to 0 (ADR 0010: recalibration every 60 days). Rerun with both: 182.5 days
+      of history to now, 20 M points, 1.46 GB, no duplicates; first event on day 8; FIC-102.SP every 10 s across
+      backfill, catch-up and live; no measured tag at a range limit (LI-100 37-81 %, AI-103 0.5-17 ppm); faults
+      36 % (AMM) and 42 % (UREA) of the time, ~120 distractor actions per unit. Backfill took 11.5 min on one run
+      and 2 h 40 min on another on the same machine (cause not found; the log has no wall-clock times).
 
 ## Later

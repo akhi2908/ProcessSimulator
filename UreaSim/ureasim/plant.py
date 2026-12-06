@@ -94,7 +94,7 @@ class Plant:
         lv = o["level"]
         v = {
             "FI-100": o["co2_avail_th"], "PIC-100.PV": o["p_co2"] - 1.013, "FI-101": o["co2_th"],
-            "FI-103": o["co2_vent_th"], "FI-104": o["nh3_in_th"], "LI-100": o["nh3_store_pct"], "FIC-102.PV": o["nh3_th"],
+            "FI-103": o["co2_vent_th"], "FI-104": o["nh3_in_th"], "LI-100": o["nh3_store_pct"], "FI-105": o["nh3_export_th"], "FIC-102.PV": o["nh3_th"],
             "AIC-201.PV": o["nc"], "PIC-201.PV": o["p_syn"] - 1.013,
             "TI-200": o["t_cond"], "TI-201": o["t_rx"][0], "TI-202": o["t_rx"][1], "TI-203": o["t_rx"][2],
             "PI-401": o["p_drum"] - 1.013, "TI-401": o["t_drum"], "FI-401": o["steam_lp_th"],

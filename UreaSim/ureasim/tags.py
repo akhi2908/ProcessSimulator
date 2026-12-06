@@ -13,6 +13,7 @@ TAGS = [
     Tag("FI-103", "CO2 vented from the suction header", "t/h", 0, 120, "flow", "IND", node=C),
     Tag("FI-104", "NH3 from the ammonia plant to storage", "t/h", 0, 120, "flow", "IND", node=C),
     Tag("LI-100", "NH3 storage inventory", "%", 0, 100, "level", "IND", node=C),
+    Tag("FI-105", "NH3 export from storage to ships", "t/h", 0, 1000, "flow", "IND", node=C),
     *loop_tags("FIC-102", "Fresh NH3 flow to the HP condenser", "t/h", 0, 120, "flow", C,
                "NH3 valve FV-102 demand"),
     Tag("FV-102.POS", "NH3 valve position", "%", 0, 100, "valve", "IND", node=C),

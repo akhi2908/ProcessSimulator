@@ -34,7 +34,8 @@ flowchart LR
   section is a boundary stream (`lp_return`); the design steady state the dynamic plant starts from.
 - `ureasim/process.py`: dynamic process, `Process.step(Inputs, dt)`; HP gas space solved algebraically (ADR 0010).
 - Feeds (ADR 0007, 0011): `Plant(seed, start_hour_local, streams=df)` reads the upstream run's makeup H2 (CO2 =
-  0.25 x H2, into the compressor suction header under PIC-100) and NH3 product (into storage, LI-100) each minute;
+  0.25 x H2, into the compressor suction header under PIC-100) and NH3 product (into storage, LI-100; surplus
+  leaves by ship, FI-105, ADR 0014) each minute;
   without `streams` the feeds are constant at design.
 - `ureasim/plant.py`: `Plant` = process + 11 PI loops (`CONTROLLERS`; NH3 flow FIC-102 ratioed to FI-101 with
   AIC-201 as the ratio trim, ADR 0012, 0013) + instruments + disturbances; `step()`,

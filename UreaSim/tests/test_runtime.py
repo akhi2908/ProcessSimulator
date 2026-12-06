@@ -12,7 +12,7 @@ from ureasim.cli import main
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIO = ROOT / "scenarios" / "demo.yaml"
 UPSTREAM = (SCENARIO.parent / yaml.safe_load(SCENARIO.read_text())["upstream"]).resolve()
-NORMALLY_ZERO = {"FI-103"}   # the CO2 vent is closed in normal operation: its reading sits at the bottom of range
+NORMALLY_ZERO = {"FI-103", "FI-105"}   # CO2 vent and NH3 export to ships: zero except during a vent or a ship load
 
 pytestmark = [pytest.mark.slow,
               pytest.mark.skipif(not (UPSTREAM / "key" / "site_streams.parquet").exists(),

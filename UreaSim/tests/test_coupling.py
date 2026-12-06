@@ -106,3 +106,21 @@ def test_feed_each_minute_equals_the_batch_streams():
         if k % per_min == 0:
             live.feed(df.iloc[k // per_min].to_dict())
         assert np.array_equal(batch.step(), live.step())
+
+
+def test_surplus_nh3_leaves_by_ship():
+    """ADR 0014: at 80 % storage a ship loads 15,000 t at 600 t/h; the inventory then refills."""
+    pr = PR.Process()
+    pr.nh3_store = P.NH3_SHIP_START * P.NH3_STORE_CAP_T - 100          # just below the start level
+    u = PR.Inputs(nh3_in_th=NH3_IN)
+    export, store = [], []
+    for _ in range(int(40 * 3600 / P.DT)):                             # 40 h
+        pr.step(u)
+        export.append(pr.out["nh3_export_th"])
+        store.append(pr.out["nh3_store_pct"])
+    export = np.array(export)
+    loading = export > 0
+    assert set(np.unique(export)) == {0.0, P.NH3_SHIP_RATE_TH}
+    assert abs(export.sum() * P.DT / 3600 - P.NH3_SHIP_PARCEL_T) <= P.NH3_SHIP_RATE_TH * P.DT / 3600
+    assert loading[0] == False and loading.any() and not loading[-1]                       # noqa: E712
+    assert store[-1] < 100 * P.NH3_SHIP_START - 30 and store[-1] > store[-50]              # drawn down, refilling

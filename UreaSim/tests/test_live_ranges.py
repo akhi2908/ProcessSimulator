@@ -6,7 +6,7 @@ import pytest
 from plantsim.scenario import _shape
 from ureasim.unit import UNIT
 
-NORMALLY_ZERO = {"FI-103"}   # the CO2 vent is closed in normal operation
+NORMALLY_ZERO = {"FI-103", "FI-105"}   # CO2 vent and NH3 export to ships: zero except during a vent or a ship load
 pytestmark = pytest.mark.slow
 
 

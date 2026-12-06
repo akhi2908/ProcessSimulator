@@ -17,7 +17,7 @@ Read this file first (open decisions and next steps are in `ROADMAP.md`), then t
 |---|---|---|
 | `PlantSimCore/` | `plantsim` / `plantsim` | Shared core. `unit.Unit` (the interface every unit implements), `tags`, `control` (PI, valve), `instruments` (noise, lag, drift, analyzer and lab sampling), `disturbances` (OU), `scenario` (YAML, fault shapes, run loop, answer key), `historian` (artifacts, swinging-door compression batch and streaming, 1-min grid, SQLite replay, `Historian` client), `streams` (unit coupling), `site` (site historian, `plantsim` CLI), `live` (live mode: engine, SQLite writer, command inbox), `faultgen` (random faults, actions, artifacts), `describe`, `cli` (`make_cli`), `app/` (Streamlit viewer, site viewer, DCS and P&ID renderers). Toy unit for tests: `tests/toyunit.py`. |
 | `AmmoniaSim/` | `ammsim` / `ammsim` | Ammonia synthesis loop: makeup gas, recycle compressor, three-bed quench converter, heat recovery, water cooler, separator, purge. 62 tags, 7 PI loops plus a speed controller, 5 faults. Exports streams for UreaSim. Exploration notebook `notebooks/explore.ipynb`. |
-| `UreaSim/` | `ureasim` / `ureasim` | CO2-stripping urea plant: CO2 compressor, NH3 storage, HP stripper, HP carbamate condenser with steam drum, reactor (3 stages), LP recirculation, vacuum evaporator to melt. 66 tags, 11 PI loops, 5 faults. Runs downstream of an AmmoniaSim run. `sites/demo.yaml` is the two-plant site. |
+| `UreaSim/` | `ureasim` / `ureasim` | CO2-stripping urea plant: CO2 compressor, NH3 storage with export by ship, HP stripper, HP carbamate condenser with steam drum, reactor (3 stages), LP recirculation, vacuum evaporator to melt. 67 tags, 11 PI loops, 5 faults. Runs downstream of an AmmoniaSim run. `sites/demo.yaml` is the two-plant site; `sites/live.yaml` the live site. |
 
 Each unit package has the same layout: `params.py` (every number, tagged with its source or `[ASM]` assumed /
 `[CAL]` calibrated; sources in `docs/references.md`), physics modules, `plant.py` (process + controllers + valves +
@@ -70,7 +70,7 @@ Timings: AmmoniaSim 30 days ~4-5 min; UreaSim 30 days ~40 s; replay of both into
 
 Tags follow ISA naming (`FI` flow, `TI` temperature, `PI` pressure, `LI` level, `AI` analyzer; `xIC` controller
 with `.PV/.SP/.OP/.MODE`; `xV-nnn.POS` valve position). MODE: 0 MAN, 1 AUTO. Instrument classes add lag, coloured
-noise, resolution, drift; analyzers sample every 5 min with a delay; `lab` tags sample every 6 h, reported later.
+noise, resolution, drift (reset by a recalibration every 60 days, first after day 30); analyzers sample every 5 min with a delay; `lab` tags sample every 6 h, reported later.
 Artifacts that are not process events: DCS node outages (bad quality), stuck readings (good quality, frozen) and
 single-sample spikes.
 

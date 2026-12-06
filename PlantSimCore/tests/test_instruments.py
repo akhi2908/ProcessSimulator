@@ -53,3 +53,20 @@ def test_status_and_op_pass_through():
     for name in ("LIC-1.SP", "LIC-1.OP", "LIC-1.MODE"):
         j = NAMES.index(name)
         assert np.all(m[:, j] == true[j])
+
+
+def test_drift_is_reset_by_recalibration():
+    """ADR 0010: drift grows as before for the first 30 days, then resets every 60 days (first reset staggered)."""
+    import numpy as np
+    from plantsim import instruments as I
+    from plantsim.tags import Tag
+    tags = [Tag(f"AI-{i}", "x", "ppm", 0, 50, "analyzer", "IND") for i in range(20)]
+    bank = I.InstrumentBank(tags, np.random.default_rng(1), 3600.0)       # hourly scans
+    days = 400
+    out = np.array([bank.measure(np.full(len(tags), 25.0)) for _ in range(days * 24)])
+    drift = np.abs(out - out[:24].mean(axis=0))                           # minus the first day's level
+    worst = I.CLASSES["analyzer"]["drift"] * 50 * I.CAL_PERIOD_DAYS + 1.0  # 60 days of the fastest drift, + noise
+    assert drift[30 * 24:].max() < worst
+    assert drift[: 30 * 24].max() < I.CLASSES["analyzer"]["drift"] * 50 * 30 + 1.0
+    assert len({float(x) for x in bank.cal_first}) == len(tags)                         # staggered
+    assert (bank.cal_first >= 30 * 86400).all() and (bank.cal_first < 60 * 86400).all()

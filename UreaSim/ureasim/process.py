@@ -140,6 +140,7 @@ class Process:
         self.ut_n = UT0 / M_UT0 * self.hold["urea_tank"]
         self.t_evap, self.p_evap = P.T_EVAP, P_EVAP0
         self.p_co2, self.nh3_store = P.P_CO2_HDR, P.NH3_STORE_T0
+        self.ship_loaded = None                                        # t loaded into the ship at the jetty, or None
         self.out = {}
 
     def step(self, u: Inputs, dt=P.DT):
@@ -150,7 +151,15 @@ class Process:
         vent = FRESH_CO2 * max(self.p_co2 - P.P_CO2_VENT, 0.0)          # full design flow at 1 bar over
         self.p_co2 = max(self.p_co2 + dt * (u.co2_avail - co2 - vent) / CO2_HDR_CAP, 0.05)
         nh3 = FRESH_NH3 * u.nh3_pos / 50 if self.nh3_store > 0 else 0.0
-        self.nh3_store += dt / 3600 * (u.nh3_in_th - nh3 * P.MW["NH3"] * 3.6)
+        cap_t = P.NH3_STORE_CAP_T                                      # surplus NH3 leaves by ship (ADR 0014)
+        if self.ship_loaded is None and self.nh3_store >= P.NH3_SHIP_START * cap_t:
+            self.ship_loaded = 0.0
+        ship = P.NH3_SHIP_RATE_TH if self.ship_loaded is not None else 0.0
+        if self.ship_loaded is not None:
+            self.ship_loaded += ship * dt / 3600
+            if self.ship_loaded >= P.NH3_SHIP_PARCEL_T or self.nh3_store <= P.NH3_SHIP_MIN * cap_t:
+                self.ship_loaded = None
+        self.nh3_store += dt / 3600 * (u.nh3_in_th - nh3 * P.MW["NH3"] * 3.6 - ship)
         m_ct = min(M_CT0 * u.carb_pump_pos / 50, self.hold["carbamate_tank"] / dt)
         ct_out = self.ct_n / mass(self.ct_n) * m_ct
         water = WATER0 * u.water_pos / 50
@@ -231,7 +240,7 @@ class Process:
         o.update(
             co2_th=co2 * P.MW["CO2"] * 3.6, nh3_th=nh3 * P.MW["NH3"] * 3.6, p_co2=self.p_co2,
             co2_avail_th=u.co2_avail * P.MW["CO2"] * 3.6, co2_vent_th=vent * P.MW["CO2"] * 3.6,
-            nh3_in_th=u.nh3_in_th, nh3_store_pct=100 * self.nh3_store / P.NH3_STORE_CAP_T,
+            nh3_in_th=u.nh3_in_th, nh3_store_pct=100 * self.nh3_store / P.NH3_STORE_CAP_T, nh3_export_th=ship,
             nc=(rx[NH3] + 2 * rx[CARB] + 2 * rx[UREA]) / (rx[CO2] + rx[CARB] + rx[UREA]),
             conversion=rx[UREA] / (rx[CO2] + rx[CARB] + rx[UREA]),
             p_syn=self.p_syn, t_cond=t_cond, t_rx=list(self.st_t), p_drum=self.p_drum, t_drum=t_drum,

@@ -29,6 +29,10 @@ AmmoniaSim's NH3 to urea with the surplus to storage, five faults below.
       guard). `test_runtime.py` (slow) (9c6395b; about 30 s)
 - [x] 9. CI runs UreaSim's suites against the core (the `units` job). (f9632fe; UreaSim 55 fast + 11 slow
       passed, the coupled tests against a fresh AmmoniaSim demo run)
+- [x] 10. Live mode (PlantSimCore ADR 0008): fault `live` ranges and `ACTIONS`; `sites/live.yaml`; NH3 export by ship
+      (ADR 0014, FI-105) so storage stays in range over months. Check: `test_live_ranges.py`, `test_live_site.py`,
+      the ship-loading test; a 6-month live history keeps every tag off its range limits. (7a17dd7 and the
+      following commit; UreaSim 59 fast + 20 slow passed; 6-month run: LI-100 37-81 %, no tag pinned)
 
 ## Faults (v0.1)
 1. HP stripper efficiency loss (tube fouling / poor liquid distribution).

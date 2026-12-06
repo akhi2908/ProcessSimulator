@@ -2,6 +2,12 @@
 analyzer sample-and-hold. Vectorised over all tags, one call per DCS scan."""
 import numpy as np
 
+# Recalibration (ADR 0010): every transmitter's drift is reset every CAL_PERIOD_DAYS. A tag's first recalibration
+# falls between day CAL_FIRST_DAYS and CAL_FIRST_DAYS + CAL_PERIOD_DAYS / 2 (spread over the tags without drawing random
+# numbers), so runs of up to 30 days are unchanged and drift stays bounded in long (live) runs.
+CAL_PERIOD_DAYS = 60.0
+CAL_FIRST_DAYS = 30.0
+
 # class: lag s, noise sigma (fraction of span), noise correlation s, resolution (fraction of span),
 #        drift (fraction of span per day), update period s, historian deadband (% of span)
 CLASSES = {
@@ -43,6 +49,8 @@ class InstrumentBank:
         self.held = None
         self.k = 0
         self.bias = np.zeros(n)        # fault-injected measurement bias, engineering units
+        golden = np.mod(np.arange(n) * 0.6180339887, 1.0)
+        self.cal_first = (CAL_FIRST_DAYS + golden * CAL_PERIOD_DAYS / 2) * 86400.0
 
     def measure(self, true):
         """true: array of process values (one per tag, NaN-free). Returns the measured values."""
@@ -56,7 +64,9 @@ class InstrumentBank:
         self.lagged += self.alpha * (delayed - self.lagged)
         self.noise = self.phi * self.noise + self.sigma * self.rng.standard_normal(len(true))
         t = self.k * self.dt
-        m = self.lagged + self.noise + self.offset + self.drift_rate * t + self.bias
+        p = CAL_PERIOD_DAYS * 86400.0
+        since_cal = np.where(t < self.cal_first, t, np.mod(t - self.cal_first, p))
+        m = self.lagged + self.noise + self.offset + self.drift_rate * since_cal + self.bias
         q = np.where(self.res > 0, np.round(m / np.where(self.res > 0, self.res, 1)) * self.res, m)
         q = np.clip(q, self.lo, self.hi)
         sample = (self.update <= 0) | (np.mod(t, np.where(self.update > 0, self.update, 1)) < self.dt / 2)

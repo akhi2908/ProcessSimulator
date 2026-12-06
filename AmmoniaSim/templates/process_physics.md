@@ -73,7 +73,8 @@ the square and the cube of speed respectively.
 
 ### Instruments and historian
 
-Each transmitter adds the lag, coloured noise, resolution and slow calibration drift of its class.
+Each transmitter adds the lag, coloured noise, resolution and slow calibration drift of its class; it is
+recalibrated every 60 days, which removes the drift (a small step in the reading).
 Analyzers sample every 5 minutes, hold their value between samples and carry a sample-system delay.
 Valve readbacks follow their demand within seconds unless the valve sticks. Values are stored with
 swinging-door compression, so each tag has its own irregular timestamps. The record also contains

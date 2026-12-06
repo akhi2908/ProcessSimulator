@@ -12,7 +12,7 @@ from plantsim.historian import Historian  # noqa: E402
 from plantsim.live import LiveSite  # noqa: E402
 
 SITE = Path(__file__).parents[1] / "sites" / "live.yaml"
-NORMALLY_ZERO = {"UREA:FI-103"}   # the CO2 vent is closed in normal operation
+NORMALLY_ZERO = {"UREA:FI-103", "UREA:FI-105"}   # CO2 vent, NH3 export to ships: zero most of the time
 pytestmark = pytest.mark.slow
 
 

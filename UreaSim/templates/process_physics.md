@@ -80,11 +80,14 @@ guide-vane opening, up to its maximum capacity (10 % above design). PIC-100 hold
 guide vanes, so the compressor takes whatever CO2 arrives. Above 1.8 bar a the header vents (FI-103).
 
 **NH3** from the ammonia plant runs into storage (FI-104, LI-100); the urea plant draws its NH3 from storage. When
-the ammonia plant makes more NH3 than the urea plant uses, storage fills.
+the ammonia plant makes more NH3 than the urea plant uses, storage fills. Surplus NH3 is exported by ship (FI-105):
+when storage reaches 80 % a ship loads 15,000 t at 600 t/h (about 25 hours), so the inventory falls steeply and
+then rises slowly again.
 
 ### Instruments and historian
 
-Each transmitter adds the lag, coloured noise, resolution and slow calibration drift of its class.
+Each transmitter adds the lag, coloured noise, resolution and slow calibration drift of its class; it is
+recalibrated every 60 days, which removes the drift (a small step in the reading).
 Analyzers sample every 5 minutes, hold their value between samples and carry a sample-system delay.
 Laboratory results arrive every 6 hours, 1.5 hours after sampling. Valve readbacks follow their demand within
 seconds. Values are stored with swinging-door compression, so each tag has its own irregular timestamps. The

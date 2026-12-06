@@ -8,7 +8,7 @@ from plantsim.app.dcs import BAD, MAN  # noqa: F401  (colours, used by tests)
 TOP = [
     ("CO2 from the ammonia plant, compressor K-101", [("ind", "FI-100"), ("ctl", "PIC-100"), ("ind", "FV-101.POS"),
                                                       ("ind", "FI-101"), ("ind", "FI-103")]),
-    ("NH3 from the ammonia plant, storage T-100", [("ind", "FI-104"), ("ind", "LI-100"), ("ctl", "FIC-102"),
+    ("NH3 from the ammonia plant, storage T-100", [("ind", "FI-104"), ("ind", "LI-100"), ("ind", "FI-105"), ("ctl", "FIC-102"),
                                                    ("ind", "FV-102.POS")]),
     ("HP carbamate condenser E-202 and steam drum D-401", [("ctl", "PIC-201"), ("ind", "PV-401.POS"),
                                                            ("ind", "PI-401"), ("ind", "TI-401"), ("ind", "FI-401"),

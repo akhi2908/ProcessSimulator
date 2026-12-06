@@ -76,6 +76,11 @@ P_CO2_VENT = 1.8                        # [ASM] bar a, header vent opens above t
 TAU_CO2_HDR = 60.0                      # [ASM] s, header pressure time constant at design
 NH3_STORE_CAP_T = 40000.0               # [ASM] t, NH3 storage capacity
 NH3_STORE_T0 = 15000.0                  # [ASM] t, NH3 in storage at the start of a run
+# NH3 export by ship (ADR 0014): surplus NH3 leaves storage in ship loads
+NH3_SHIP_START = 0.80                   # [ASM] storage fraction at which a ship starts loading
+NH3_SHIP_PARCEL_T = 15000.0             # [ASM] t, one ship's cargo
+NH3_SHIP_RATE_TH = 600.0                # [ASM] t/h, loading rate
+NH3_SHIP_MIN = 0.10                     # [ASM] storage fraction below which loading stops early
 
 # --- Faults (milestone 6)
 CO2_COMP_MAX = 1.10                     # [ASM] CO2 compressor capacity / design flow (guide vanes fully open)

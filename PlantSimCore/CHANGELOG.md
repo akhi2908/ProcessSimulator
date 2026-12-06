@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Instruments are recalibrated every 60 days (ADR 0010): drift is reset, first between day 30 and 60 per tag, so
+  runs of up to 30 days are unchanged and drift stays bounded in long live runs (a 6-month run had pinned
+  AmmoniaSim's AI-103 at 0).
 - Live mode (ADR 0008, 0009): `plantsim live live.yaml --out DIR` runs a site indefinitely in one process: a
   backfill (default 182.5 days, the first 7 quiet) as fast as possible, a catch-up, then real time; checkpoints
   every 10 simulated minutes and resumes with no gap or duplicate. `plantsim set` / `live.submit()` queue setpoint,

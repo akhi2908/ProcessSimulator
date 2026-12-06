@@ -85,7 +85,7 @@ h.journal()                            # operator entries with user and note
 h.site()                               # site record
 ```
 
-Sizes: about 110,000 points per day for the site (both plants, 128 tags), about 72 bytes each in SQLite with its
+Sizes: about 110,000 points per day for the site (both plants, 129 tags), about 72 bytes each in SQLite with its
 index: 6 months is about 20 million points and 1.4 GB, one year about 2.9 GB. (`UREA:FIC-102.SP`, the cascade
 setpoint, changes every scan and is about 8 % of the points.)
 
@@ -176,6 +176,10 @@ Per unit, from `plantsim.faultgen` (seeded: the same site file gives the same ev
 Each fault lasts from a few hours to 6 days depending on its type, with a type-specific magnitude and onset ramp
 (the `live` ranges in each unit's `scenario.py`); each plant has a fault developing about a third to a half of the
 time (measured over 60 days: 33 % ammonia, 45 % urea).
+
+Not random, but visible in long runs: transmitters are recalibrated every 60 days (a small step as their drift is
+removed; PlantSimCore ADR 0010), and the urea plant exports surplus NH3 by ship when storage reaches 80 %
+(`UREA:FI-105`, about one ship a month; UreaSim ADR 0014). Neither is in the answer key.
 
 Set them in the site file for every unit (`generator:`) or per unit. A unit may also have a `script:` of exact
 events in the scenario format (days from the start of the history), e.g. for a repeatable benchmark:

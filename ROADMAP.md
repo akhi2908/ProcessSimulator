@@ -4,7 +4,7 @@ Last updated 2026-12-05. Every planned milestone is done: PlantSimCore (A-D), Am
 Releases: `plantsim-v0.3.0`, `ammsim-v0.2.0`, `ureasim-v0.1.0`. Each package's `docs/PLAN.md` keeps its own
 milestone record and "Later" list; this file is the repo-wide view. Update it when an item is decided or done.
 
-## 1. Live mode for an always-running site (decided: option B; plan in review)
+## 1. Live mode for an always-running site (decided: option B; done)
 
 **Request.** `docs/requests/ProcessSimulator-live-mode.md`, from PlantMind (a separate repo that consumes this
 one), 3 Dec 2026. PlantMind shows customers one plant that runs all the time; visitors see it as it is today,
@@ -39,9 +39,9 @@ unchanged.
 - Long runs and schedules: the live engine with `--until`, random or scripted events. No run-folder export for
   now; the store's layout is a documented contract (`tags` gains `instrument_class`).
 
-**Status.** Built and tested (PlantSimCore `docs/PLAN.md`, Part E; guide `docs/live-mode.md`). Open: UreaSim's
-NH3 storage fills after ~55 days of live running (no NH3 export is modelled), which blocks the 6-month history;
-needs the owner's choice of fix.
+**Status.** Built and tested (PlantSimCore `docs/PLAN.md`, Part E; guide `docs/live-mode.md`). The 6-month acceptance run
+passes. Two fixes came out of it: surplus NH3 leaves by ship (UreaSim ADR 0014, new tag `UREA:FI-105`, which
+consumers with a fixed tag list must add) and transmitters are recalibrated every 60 days (PlantSimCore ADR 0010).
 
 ## 2. Suggested next work (not started)
 
