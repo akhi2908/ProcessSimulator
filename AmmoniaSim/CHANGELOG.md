@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-06, tag ammsim-v0.3.0)
 - PROCESS_DESCRIPTION.md: transmitters are recalibrated every 60 days (PlantSimCore ADR 0010).
 - Live mode (PlantSimCore ADR 0008): fault `live` ranges and `ACTIONS` (distractor menu) in `scenario.py`. The
   H2/N2 upset is limited to -0.05..-0.1 in live runs: stronger or longer upsets run the loop pressure to the

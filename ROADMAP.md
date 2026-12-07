@@ -1,7 +1,7 @@
 # Roadmap: status, open decisions and next steps
 
 Last updated 2026-12-05. Every planned milestone is done: PlantSimCore (A-D), AmmoniaSim (1-14), UreaSim (0-9).
-Releases: `plantsim-v0.3.0`, `ammsim-v0.2.0`, `ureasim-v0.1.0`. Each package's `docs/PLAN.md` keeps its own
+Releases: `plantsim-v0.4.0`, `ammsim-v0.3.0`, `ureasim-v0.2.0` (live mode, 2026-12-06). Each package's `docs/PLAN.md` keeps its own
 milestone record and "Later" list; this file is the repo-wide view. Update it when an item is decided or done.
 
 ## 1. Live mode for an always-running site (decided: option B; done)

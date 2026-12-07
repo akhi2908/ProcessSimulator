@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-06, tag ureasim-v0.2.0)
 - `Plant.resume_from(values)`: a live upgrade (PlantSimCore ADR 0011) carries the NH3 inventory (LI-100) over.
 - PROCESS_DESCRIPTION.md: transmitters are recalibrated every 60 days (PlantSimCore ADR 0010).
 - NH3 export by ship (ADR 0014): at 80 % storage a ship loads 15,000 t at 600 t/h, so storage no longer fills in

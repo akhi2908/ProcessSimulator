@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-06, tag plantsim-v0.4.0)
 - Live upgrades keep the history (ADR 0011): `plantsim live --upgrade` / `LiveSite(upgrade=True)`. New:
   `state/last_values.json`, optional `Plant.resume_from(values)`, `Generator(start_day=)`, key `upgrades` and
   `cut_by_upgrade`, journal `SITE` entries. `SQLiteWriter.open(fresh=False)` adds new tags and updates the site.
