@@ -5,8 +5,9 @@
 - PROCESS_DESCRIPTION.md: transmitters are recalibrated every 60 days (PlantSimCore ADR 0010).
 - NH3 export by ship (ADR 0014): at 80 % storage a ship loads 15,000 t at 600 t/h, so storage no longer fills in
   long runs (a live site reached 100 % after ~55 days). New tag FI-105 (NH3 export to ships), on the DCS and P&ID:
-  67 tags. 30-day demos never reach 80 % (FI-105 stays 0) but get a different noise realization, since the
-  instruments draw noise for one more tag.
+  67 tags. 30-day demos never reach 80 %: no ship, so FI-105's true flow is 0 and its reading is instrument noise
+  and offset near the bottom of range, like FI-103's. They do get a different noise realization (the instruments
+  draw noise for one more tag) and different spike tags (picked by tag position); faults are unchanged.
 - Live mode (PlantSimCore ADR 0008): fault `live` ranges and `ACTIONS` in `scenario.py`; `sites/live.yaml`, the
   live ammonia-urea site (UreaSim's venv now also installs AmmoniaSim). Slow tests: `test_live_ranges.py` and
   `test_live_site.py` (two weeks live: first week quiet, no tag pinned at a limit, CO2 follows the makeup gas).
