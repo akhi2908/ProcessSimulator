@@ -3,6 +3,9 @@
 ## Unreleased
 - Site viewer, for live stores: phase in the title, an operator entry form (sidebar; queues a command like
   `plantsim set`) and a Journal view (journal entries and command statuses).
+- Trends (both viewers): units on the y-axis and one shared time axis per window; window Live (last N hours)
+  or Fixed range (start/end, frozen from the window shown); y-axis Auto, Instrument range or Manual; CSV
+  download of the shown tags and window. The window slider moved from the sidebar into the Trends view.
 
 ## 0.4.0 (2026-12-06, tag plantsim-v0.4.0)
 - Live upgrades keep the history (ADR 0011): `plantsim live --upgrade` / `LiveSite(upgrade=True)`. New:

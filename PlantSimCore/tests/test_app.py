@@ -45,5 +45,11 @@ def test_viewer_renders(toy_db):
     assert not at.exception and len(at.get("html")) == 1
     at.radio[0].set_value("Trends").run()
     assert not at.exception and any("Simulated time" in m.value for m in at.markdown)
+    assert len(at.get("vega_lite_chart")) == 2 and len(at.get("download_button")) == 1
+    for y in ["Instrument range", "Manual"]:
+        at.radio(key="trend_y").set_value(y).run()
+        assert not at.exception and len(at.get("vega_lite_chart")) == 2
+    at.radio(key="trend_mode").set_value("Fixed range").run()      # freezes the window shown
+    assert not at.exception and len(at.get("vega_lite_chart")) == 2
     at.radio[0].set_value("Physics").run()
     assert any("Process physics" in m.value for m in at.markdown)
