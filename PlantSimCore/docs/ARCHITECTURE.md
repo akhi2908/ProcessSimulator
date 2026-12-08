@@ -17,6 +17,7 @@ flowchart LR
         LIVE[live: LiveSite<br/>backfill, catch-up, real time,<br/>checkpoint, inbox, writer]
         FG[faultgen.Generator<br/>random and scripted events]
         APP[app.viewer, app.site_viewer,<br/>app.dcs, app.pid]
+        API[api: FastAPI<br/>plantsim serve]
     end
     subgraph AMM["AmmoniaSim (ammsim)"]
         AU[unit.UNIT] --> AP[plant.Plant<br/>loop, converter, thermo]
@@ -43,6 +44,9 @@ flowchart LR
     FG --> LIVE
     LIVE -->|step, feed, streams| AU & UU
     LIVE -->|SQLiteWriter| LDB[(live site.sqlite<br/>points, snapshot, journal)] --> HC
+    HC --> API -->|JSON, SVG, HTML| WEB[web/: React app<br/>Trends, P&ID, DCS, Setpoint change, Tags, Physics]
+    AL & UL --> API
+    WEB -->|POST /api/commands| API -->|live.submit| INBOX[(commands.sqlite)]
     LIVE -.consumer writer.-> EXT[(consumer's store)]
     INBOX[(commands.sqlite)] --> LIVE
     LIVE --> LKEY[(key/answer_key.json,<br/>state/checkpoint.pkl, code.json,<br/>last_values.json)]
@@ -93,6 +97,16 @@ app folder, description) or None. `app/site_viewer.py` loads each unit's `app/dc
 gives them the unit's values with the prefix removed. For a live store (`Historian.phase()` not None) it adds the
 phase and a Setpoint change view: an operator entry form (`live.submit` into the folder's commands.sqlite), the
 commands and the journal.
+
+## Web app (ADR 0012)
+`plantsim serve site.sqlite [--port 8000]` runs `plantsim.api.create_app(db, web_dir)`: a FastAPI service over one
+`Historian` client (one lock around it) that also serves the built front end (`web/dist`). Site stores only.
+Endpoints (times in UTC epoch ms): `GET /api/site` (name, phase, now, start, units), `/api/tags`, `/api/latest`,
+`/api/query?tag&start&end&max_points` (stored points plus the one before `start` from `Historian.before`, so a line
+enters the window; past `max_points`, the mean of good values per time bucket), `/api/events`, `/api/journal`,
+`/api/commands`, `/api/units/{prefix}/pid` (SVG), `/dcs` (HTML), `/physics` (markdown); `POST /api/commands`
+(live sites only; SP, MODE or OP tags; `live.submit`). The front end (`web/`, React + TypeScript + uPlot) polls
+every 2 s; customer branding and key-value tiles are in `web/src/brand.ts`.
 
 ## Live mode (ADR 0008, 0009)
 `plantsim.live.LiveSite(live.yaml, out)` builds one plant per unit (seeds from the site seed), upstream units first.

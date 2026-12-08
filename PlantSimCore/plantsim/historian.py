@@ -334,6 +334,14 @@ class Historian:
             df = g.reset_index()
         return df
 
+    def before(self, tag, t):
+        """The last stored point of one tag strictly before t (0 or 1 rows): where a line enters a window, as
+        compression keeps a point only when the value changes."""
+        df = pd.read_sql("SELECT ts, value, quality FROM points WHERE tag=? AND ts<? ORDER BY ts DESC LIMIT 1",
+                         self.con, params=(tag, min(_ms(t), self._meta("now"))))
+        df.insert(0, "timestamp", pd.to_datetime(df.pop("ts"), unit="ms", utc=True))
+        return df
+
     def latest(self):
         """Most recent value of every tag (from the snapshot in a live store)."""
         now = self._meta("now")

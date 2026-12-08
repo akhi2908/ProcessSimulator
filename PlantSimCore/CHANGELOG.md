@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Web app (ADR 0012): `plantsim serve site.sqlite` runs `plantsim.api` (FastAPI over the Historian client; the
+  only write is `POST /api/commands` on a live site) and serves the React front end in `web/`. New
+  `Historian.before(tag, t)`: the last stored point before t. Dependencies: fastapi, uvicorn (httpx for tests).
 - Site viewer, for live stores: phase in the title, an operator entry form (sidebar; queues a command like
   `plantsim set`) and a Journal view (journal entries and command statuses).
 - Trends (both viewers): units on the y-axis and one shared time axis per window; window Live (last N hours)

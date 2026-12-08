@@ -44,6 +44,12 @@ streamlit run app/viewer.py -- --db runs/demo/live.sqlite  # P&ID, DCS, trends, 
 Site (several units in one store): `plantsim site-replay sites/demo.yaml --db runs/site.sqlite`, then
 `streamlit run <plantsim>/app/site_viewer.py -- --db runs/site.sqlite`.
 
+Web app (site stores; PlantSimCore ADR 0012): `plantsim serve runs/site.sqlite [--port 8000]`, then open
+http://127.0.0.1:8000. It serves `web/dist`: build it once with `cd web && npm ci && npm run build`. For front-end
+work, `npm run dev` in `web/` (proxies `/api` to port 8000). API: `GET /api/site`, `/api/tags`, `/api/latest`,
+`/api/query?tag=&start=&end=` (epoch ms), `/api/events`, `/api/journal`, `/api/commands`,
+`/api/units/{prefix}/pid|dcs|physics`; `POST /api/commands` {tag, value, user, note} on a live site.
+
 Live site (from `UreaSim/`, a venv with AmmoniaSim installed too: `pip install -e ../AmmoniaSim`):
 ```
 plantsim live sites/live.yaml --out runs/live [--fresh | --upgrade] [--backfill-days 182.5] [--start T] [--until T|now]
