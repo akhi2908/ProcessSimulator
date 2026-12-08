@@ -72,11 +72,12 @@ Milestones are ticked only when their tests pass, with the commit that delivered
       (without the carry-over LI-100 stepped 15 %). Core 67, AmmoniaSim 44 + 10 slow, UreaSim 59 + 20 slow passed.
 
 ## Part F: web app (ADR 0012)
-- [ ] F1. API (`plantsim.api`, `plantsim serve`) over the Historian client; `Historian.before`. Check:
+- [x] F1 (88ff976). API (`plantsim.api`, `plantsim serve`) over the Historian client; `Historian.before`. Check:
       `tests/test_api.py` (same data as the client, thinning, layouts, commands only on a live site).
-- [ ] F2. Front end (`web/`): Trends (key values, tag rail, live or fixed window, y-axis modes, CSV, operator
+- [x] F2 (88ff976). Front end (`web/`): Trends (key values, tag rail, live or fixed window, y-axis modes, CSV, operator
       entry markers), Tags, Setpoint change, P&ID, DCS, Physics; customer branding. Check: `npm test`, type check
-      and build in CI; every view loaded against a live site store with no console errors.
+      and build in CI; every view loaded against a live site store with no console errors. Core 75, AmmoniaSim 44,
+      UreaSim 59, web 9 passed.
 - [ ] F3. Retire the Streamlit viewers once the web app covers them (single-unit stores as one-unit sites).
 
 ## Later
