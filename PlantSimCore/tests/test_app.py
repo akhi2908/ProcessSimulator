@@ -39,7 +39,8 @@ def test_viewer_renders(toy_db):
     os.environ["TOYSIM_DB"] = str(toy_db)
     at = AppTest.from_file(str(Path(__file__).parent / "toy_viewer.py"), default_timeout=60).run()
     assert not at.exception
-    assert at.radio[0].options == ["P&ID", "DCS", "Trends", "Physics"]
+    assert at.radio[0].options == ["Trends", "P&ID", "DCS", "Physics"]
+    at.radio[0].set_value("P&ID").run()                              # Trends view by default
     assert len(at.get("html")) == 1
     at.radio[0].set_value("DCS").run()
     assert not at.exception and len(at.get("html")) == 1

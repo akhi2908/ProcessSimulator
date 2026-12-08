@@ -31,9 +31,10 @@ SIGTERM: it finishes the current scan, writes and checkpoints. Run the same comm
 | `--start TIME` | Fresh start: history from this UTC time instead (a fixed, repeatable start). |
 | `--until TIME` | Stop at this UTC time. `now` stops when the backfill reaches the start moment (history only, no real time). |
 
-See it: `streamlit run <plantsim>/app/site_viewer.py -- --db runs/live/site.sqlite` (P&ID, DCS, trends,
-physics for each plant). For a live store it also shows the phase, an operator entry form in the sidebar (queues a
-setpoint, mode or output change, like `plantsim set`) and a Journal view (entries and every command's status).
+See it: `streamlit run <plantsim>/app/site_viewer.py -- --db runs/live/site.sqlite` (trends, P&ID, DCS,
+physics for each plant). For a live store it also shows the phase and a Setpoint change view: an operator entry
+form (queues a setpoint, mode or output change of any unit, like `plantsim set`), every command's status and the
+journal.
 
 ### Try it in two minutes
 
@@ -43,7 +44,7 @@ cd UreaSim
 # second terminal:
 .venv/bin/streamlit run "$(.venv/bin/python -c 'import plantsim.app as a; print(a.__path__[0])')/site_viewer.py" -- --db runs/try/site.sqlite
 ```
-Once the title says `live`: pick UREA in the sidebar, choose `UREA:TIC-701.SP`, set 142, Send. The Journal view
+Once the title says `live`: in the Setpoint change view choose `UREA:TIC-701.SP`, set 142, Send. The same view
 shows the command applied within a scan; Trends on `UREA:TIC-701.PV` shows the evaporator following it over the
 next minutes. Ctrl-C the site and start it again (without `--fresh`): it catches up and the trends have no gap.
 

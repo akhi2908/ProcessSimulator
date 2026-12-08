@@ -132,7 +132,7 @@ def main(page_title, title, env_var, pid_render, dcs_render, describe, default_t
         chosen = st.multiselect("Tags", list(labels), default=[t for t in default_trends if t in labels],
                                 format_func=lambda t: labels[t])
 
-    views = ["P&ID", "DCS", "Trends", "Physics"]
+    views = ["Trends", "P&ID", "DCS", "Physics"]
     view = st.radio("View", views, horizontal=True, label_visibility="collapsed")   # only the chosen view runs
 
     def latest_values():
