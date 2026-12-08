@@ -90,7 +90,8 @@ change bumps the minor version and updates every unit in the same commit; `scrip
 everything into one store through `historian.replay_site`. Single-unit `replay(run, db)` is
 `replay_site([("", run)], db)`, unchanged. `Historian.site()` returns the site record (name; per unit prefix, title,
 app folder, description) or None. `app/site_viewer.py` loads each unit's `app/dcs.py` and `app/pid.py` by path and
-gives them the unit's values with the prefix removed.
+gives them the unit's values with the prefix removed. For a live store (`Historian.phase()` not None) it adds the
+phase, an operator entry form (`live.submit` into the folder's commands.sqlite) and a Journal view.
 
 ## Live mode (ADR 0008, 0009)
 `plantsim.live.LiveSite(live.yaml, out)` builds one plant per unit (seeds from the site seed), upstream units first.

@@ -216,9 +216,16 @@ def test_site_viewer_renders_a_live_store(tmp_path):
     os.environ["PLANTSIM_SITE_DB"] = str(out / "site.sqlite")
     at = AppTest.from_file(str(Path(L.__file__).parent / "app" / "site_viewer.py"), default_timeout=60).run()
     assert not at.exception and at.selectbox[0].options == ["A: Toy tank", "B: Toy tank, downstream"]
-    for view in ("DCS", "Trends", "Physics"):
+    for view in ("DCS", "Trends", "Physics", "Journal"):
         at.radio[0].set_value(view).run()
         assert not at.exception, view
+    at.selectbox[1].set_value("A:LIC-1.SP").run()                       # operator entry: queued in the inbox
+    at.number_input[0].set_value(60.0)
+    at.text_input[0].set_value("viewer test")
+    at.button[0].click().run()
+    assert not at.exception
+    c = L.commands(out)
+    assert c[["tag", "value", "user", "status"]].values.tolist() == [["A:LIC-1.SP", 60.0, "viewer test", "pending"]]
 
 
 def test_resume_with_changed_code_is_refused(tmp_path, monkeypatch):

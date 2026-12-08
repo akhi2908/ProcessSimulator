@@ -53,7 +53,8 @@ plantsim commands runs/live                                              # their
 Output: `site.sqlite` (the store), `commands.sqlite` (inbox), `key/answer_key.json` (hidden, grows),
 `state/checkpoint.pkl` (hidden). A restart resumes from the checkpoint; it is refused if the site file or the
 simulator code changed since the run started. Then `--upgrade` continues with the new code and keeps the history
-(a seam marked in the journal; ADR 0011), or `--fresh` starts again with a new backfill. Details, store layout and the writer interface: `docs/live-mode.md`.
+(a seam marked in the journal; ADR 0011), or `--fresh` starts again with a new backfill. The site viewer on `site.sqlite` also sends setpoint changes and
+shows the journal. Details, store layout and the writer interface: `docs/live-mode.md`.
 
 Timings: AmmoniaSim 30 days ~4-5 min; UreaSim 30 days ~40 s; replay of both into a site store ~12 s.
 

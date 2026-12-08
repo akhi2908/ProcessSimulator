@@ -4,6 +4,10 @@
 (or set PLANTSIM_SITE_DB). P&ID, DCS and Physics show one unit at a time, chosen in the sidebar; Trends and the
 latest values span every unit. Each unit's dcs.py and pid.py are loaded by path from its app folder (named in the
 store's site record). Reads only through the Historian client, so it sees exactly what an agent would.
+
+A live store (`plantsim live`, docs/live-mode.md) also gets the phase in the title, an operator entry form in the
+sidebar (a setpoint, mode or output change queued in the folder's commands.sqlite, like `plantsim set`) and a
+Journal view (journal entries and the status of every command).
 """
 import base64
 import importlib.util
@@ -41,7 +45,9 @@ def main():
     meta = tags.set_index("tag")[["description", "units"]].to_dict("index")
     units = {f"{u['prefix']}: {u['title']}": u for u in site["units"]}
 
-    st.title(site["name"])
+    phase = h.phase()                          # None for a replayed store; backfill, catchup or live for a live one
+    folder = os.path.dirname(os.path.abspath(path))
+    st.title(site["name"] + (f" · {phase}" if phase else ""))
     with st.sidebar:
         refresh = st.toggle("Live refresh (2 s)", value=True)
         unit = units[st.selectbox("Unit (P&ID, DCS, Physics)", list(units))]
@@ -49,6 +55,21 @@ def main():
         chosen = st.multiselect("Tags", list(labels), format_func=lambda t: labels[t])
         hours = st.slider("Window (hours)", 1, 72, 12)
     pre = unit["prefix"] + ":"
+    if phase:
+        with st.sidebar:                       # plain widgets, not a form: the value box follows the chosen tag
+            st.caption(f"Operator entry ({unit['prefix']})")
+            settable = [t for t in tags[tags.role.isin(["SP", "MODE", "OP"])].tag if t.startswith(pre)]
+            tag = st.selectbox("Tag", settable, help="MODE: 0 MAN, 1 AUTO. OP only in MAN.")
+            current = h.latest().set_index("tag").value.get(tag)
+            value = st.number_input("Value", value=float(current) if current is not None else 0.0, format="%.2f",
+                                    key=f"value_{tag}")
+            user = st.text_input("User", "tester")
+            note = st.text_input("Note", "")
+            if st.button("Send"):
+                from plantsim.live import submit
+                cid = submit(folder, tag, value, user or "tester", note)
+                st.success(f"Command {cid} queued: {tag} = {value:g}" + (
+                    "" if phase == "live" else f"; applied once the site is live (now: {phase})"))
 
     def unit_values():
         """Latest values and tag metadata of the chosen unit, with its prefix removed (as its layouts expect)."""
@@ -58,7 +79,8 @@ def main():
     def now_text():
         return f"{unit['title']} · simulated time {h.now():%Y-%m-%d %H:%M:%S} UTC"
 
-    view = st.radio("View", ["P&ID", "DCS", "Trends", "Physics"], horizontal=True, label_visibility="collapsed")
+    views = ["P&ID", "DCS", "Trends", "Physics"] + (["Journal"] if phase else [])
+    view = st.radio("View", views, horizontal=True, label_visibility="collapsed")
 
     @st.fragment(run_every="2s" if refresh else None)
     def pid_view():
@@ -73,6 +95,15 @@ def main():
     def trends():
         trends_view(h, tags, labels, chosen, hours)
 
+    @st.fragment(run_every="2s" if refresh else None)
+    def journal():
+        from plantsim.live import commands
+        st.caption(f"Simulated time {h.now():%Y-%m-%d %H:%M:%S} UTC · phase {h.phase()}")
+        st.subheader("Commands")
+        st.dataframe(commands(folder).sort_values("id", ascending=False), hide_index=True)
+        st.subheader("Journal (latest 200)")
+        st.dataframe(h.journal().tail(200).iloc[::-1], hide_index=True)
+
     if view in ("P&ID", "DCS") and not unit["app"]:
         st.info(f"No app folder given for {unit['prefix']} in the site file, so no {view} layout.")
     elif view == "P&ID":
@@ -81,6 +112,8 @@ def main():
         dcs_view()
     elif view == "Trends":
         trends()
+    elif view == "Journal":
+        journal()
     else:
         st.caption(f"{unit['title']}: the run's PROCESS_DESCRIPTION.md. Tags appear here without the "
                    f"'{pre}' prefix they carry in the site store.")
