@@ -6,6 +6,8 @@
 - Trends (both viewers): units on the y-axis and one shared time axis per window; window Live (last N hours)
   or Fixed range (start/end, frozen from the window shown); y-axis Auto, Instrument range or Manual; CSV
   download of the shown tags and window. The window slider moved from the sidebar into the Trends view.
+- Viewers open on Trends (view order Trends, P&ID, DCS, Physics). Site viewer: the Journal view is now Setpoint
+  change, with the operator entry form (any unit's tags; moved from the sidebar) beside the commands and journal.
 
 ## 0.4.0 (2026-12-06, tag plantsim-v0.4.0)
 - Live upgrades keep the history (ADR 0011): `plantsim live --upgrade` / `LiveSite(upgrade=True)`. New:

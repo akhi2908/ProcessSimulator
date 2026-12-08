@@ -72,8 +72,9 @@ def test_site_viewer_renders(site_db):
     os.environ["PLANTSIM_SITE_DB"] = str(site_db)
     at = AppTest.from_file(str(VIEWER), default_timeout=60).run()
     assert not at.exception
-    assert at.radio[0].options == ["P&ID", "DCS", "Trends", "Physics"]
+    assert at.radio[0].options == ["Trends", "P&ID", "DCS", "Physics"]
     assert at.selectbox[0].options == ["A: Toy tank A", "B: Toy tank B"]
+    at.radio[0].set_value("P&ID").run()                              # Trends view by default
     assert len(at.get("html")) == 1
     at.selectbox[0].set_value("B: Toy tank B")
     at.radio[0].set_value("DCS").run()

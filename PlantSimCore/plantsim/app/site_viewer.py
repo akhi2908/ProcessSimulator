@@ -5,9 +5,9 @@
 latest values span every unit. Each unit's dcs.py and pid.py are loaded by path from its app folder (named in the
 store's site record). Reads only through the Historian client, so it sees exactly what an agent would.
 
-A live store (`plantsim live`, docs/live-mode.md) also gets the phase in the title, an operator entry form in the
-sidebar (a setpoint, mode or output change queued in the folder's commands.sqlite, like `plantsim set`) and a
-Journal view (journal entries and the status of every command).
+A live store (`plantsim live`, docs/live-mode.md) also gets the phase in the title and a Setpoint change view: an
+operator entry form (a setpoint, mode or output change of any unit, queued in the folder's commands.sqlite, like
+`plantsim set`), the status of every command and the journal.
 """
 import base64
 import importlib.util
@@ -54,22 +54,6 @@ def main():
         st.caption("Trends (any unit)")
         chosen = st.multiselect("Tags", list(labels), format_func=lambda t: labels[t])
     pre = unit["prefix"] + ":"
-    if phase:
-        with st.sidebar:                       # plain widgets, not a form: the value box follows the chosen tag
-            st.caption(f"Operator entry ({unit['prefix']})")
-            settable = [t for t in tags[tags.role.isin(["SP", "MODE", "OP"])].tag if t.startswith(pre)]
-            tag = st.selectbox("Tag", settable, help="MODE: 0 MAN, 1 AUTO. OP only in MAN.")
-            current = h.latest().set_index("tag").value.get(tag)
-            value = st.number_input("Value", value=float(current) if current is not None else 0.0, format="%.2f",
-                                    key=f"value_{tag}")
-            user = st.text_input("User", "tester")
-            note = st.text_input("Note", "")
-            if st.button("Send"):
-                from plantsim.live import submit
-                cid = submit(folder, tag, value, user or "tester", note)
-                st.success(f"Command {cid} queued: {tag} = {value:g}" + (
-                    "" if phase == "live" else f"; applied once the site is live (now: {phase})"))
-
     def unit_values():
         """Latest values and tag metadata of the chosen unit, with its prefix removed (as its layouts expect)."""
         values = {r.tag[len(pre):]: (r.value, r.quality) for r in h.latest().itertuples() if r.tag.startswith(pre)}
@@ -78,7 +62,7 @@ def main():
     def now_text():
         return f"{unit['title']} · simulated time {h.now():%Y-%m-%d %H:%M:%S} UTC"
 
-    views = ["P&ID", "DCS", "Trends", "Physics"] + (["Journal"] if phase else [])
+    views = ["Trends", "P&ID", "DCS", "Physics"] + (["Setpoint change"] if phase else [])
     view = st.radio("View", views, horizontal=True, label_visibility="collapsed")
 
     @st.fragment(run_every="2s" if refresh else None)
@@ -93,6 +77,21 @@ def main():
     @st.fragment(run_every="2s" if refresh else None)
     def trends():
         trends_view(h, tags, labels, chosen)
+
+    def operator_entry():                      # plain widgets, not a form: the value box follows the chosen tag
+        st.subheader("Operator entry")
+        settable = list(tags[tags.role.isin(["SP", "MODE", "OP"])].tag)
+        tag = st.selectbox("Tag", settable, key="entry_tag", help="MODE: 0 MAN, 1 AUTO. OP only in MAN.")
+        current = h.latest().set_index("tag").value.get(tag)
+        value = st.number_input("Value", value=float(current) if current is not None else 0.0, format="%.2f",
+                                key=f"value_{tag}")
+        user = st.text_input("User", "tester")
+        note = st.text_input("Note", "")
+        if st.button("Send"):
+            from plantsim.live import submit
+            cid = submit(folder, tag, value, user or "tester", note)
+            st.success(f"Command {cid} queued: {tag} = {value:g}" + (
+                "" if phase == "live" else f"; applied once the site is live (now: {phase})"))
 
     @st.fragment(run_every="2s" if refresh else None)
     def journal():
@@ -111,8 +110,12 @@ def main():
         dcs_view()
     elif view == "Trends":
         trends()
-    elif view == "Journal":
-        journal()
+    elif view == "Setpoint change":
+        left, right = st.columns([1, 2])
+        with left:
+            operator_entry()
+        with right:
+            journal()
     else:
         st.caption(f"{unit['title']}: the run's PROCESS_DESCRIPTION.md. Tags appear here without the "
                    f"'{pre}' prefix they carry in the site store.")

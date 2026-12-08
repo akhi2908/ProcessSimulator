@@ -91,7 +91,8 @@ everything into one store through `historian.replay_site`. Single-unit `replay(r
 `replay_site([("", run)], db)`, unchanged. `Historian.site()` returns the site record (name; per unit prefix, title,
 app folder, description) or None. `app/site_viewer.py` loads each unit's `app/dcs.py` and `app/pid.py` by path and
 gives them the unit's values with the prefix removed. For a live store (`Historian.phase()` not None) it adds the
-phase, an operator entry form (`live.submit` into the folder's commands.sqlite) and a Journal view.
+phase and a Setpoint change view: an operator entry form (`live.submit` into the folder's commands.sqlite), the
+commands and the journal.
 
 ## Live mode (ADR 0008, 0009)
 `plantsim.live.LiveSite(live.yaml, out)` builds one plant per unit (seeds from the site seed), upstream units first.
