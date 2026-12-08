@@ -53,7 +53,6 @@ def main():
         unit = units[st.selectbox("Unit (P&ID, DCS, Physics)", list(units))]
         st.caption("Trends (any unit)")
         chosen = st.multiselect("Tags", list(labels), format_func=lambda t: labels[t])
-        hours = st.slider("Window (hours)", 1, 72, 12)
     pre = unit["prefix"] + ":"
     if phase:
         with st.sidebar:                       # plain widgets, not a form: the value box follows the chosen tag
@@ -93,7 +92,7 @@ def main():
 
     @st.fragment(run_every="2s" if refresh else None)
     def trends():
-        trends_view(h, tags, labels, chosen, hours)
+        trends_view(h, tags, labels, chosen)
 
     @st.fragment(run_every="2s" if refresh else None)
     def journal():
