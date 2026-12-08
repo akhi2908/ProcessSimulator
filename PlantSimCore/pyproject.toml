@@ -3,10 +3,10 @@ name = "plantsim"
 version = "0.4.0"
 description = "Shared core for plant historian simulators: control, instruments, historian, scenarios, CLI, viewer"
 requires-python = ">=3.12"
-dependencies = ["numpy", "numba", "pandas", "pyarrow", "pyyaml", "streamlit"]
+dependencies = ["numpy", "numba", "pandas", "pyarrow", "pyyaml", "streamlit", "fastapi", "uvicorn"]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "httpx"]
 
 [project.scripts]
 plantsim = "plantsim.site:main"

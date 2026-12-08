@@ -68,6 +68,14 @@ def _commands(a):
     print(commands(a.out).to_string(index=False))
 
 
+def _serve(a):
+    import uvicorn
+    from .api import create_app, default_web_dir
+    web = a.web or default_web_dir()
+    print(f"PlantSim on http://{a.host}:{a.port}" + ("" if web else " (API only: no built web app; see web/README.md)"))
+    uvicorn.run(create_app(a.db, web), host=a.host, port=a.port, log_level="warning")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="plantsim", description="Site tools for plantsim units")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -96,5 +104,11 @@ def main(argv=None):
     c = sub.add_parser("commands", help="list a live site's commands and their status")
     c.add_argument("out")
     c.set_defaults(func=_commands)
+    w = sub.add_parser("serve", help="the web app (and its API) for a site store")
+    w.add_argument("db", help="site.sqlite, from site-replay or live")
+    w.add_argument("--host", default="127.0.0.1")
+    w.add_argument("--port", type=int, default=8000)
+    w.add_argument("--web", help="built front end to serve (default: the repo's web/dist)")
+    w.set_defaults(func=_serve)
     a = p.parse_args(argv)
     a.func(a)

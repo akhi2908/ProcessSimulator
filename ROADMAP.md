@@ -45,7 +45,14 @@ consumers with a fixed tag list must add) and transmitters are recalibrated ever
 `plantsim live --upgrade` (PlantSimCore ADR 0011), because PlantMind runs analytics on it; a plain restart with
 changed code is refused.
 
-## 2. Suggested next work (not started)
+## 2. Web app (decided 2026-12-08; in progress)
+
+PlantSim is shown to customers as a product, so the Streamlit viewers are being replaced by a FastAPI service and a
+React front end (PlantSimCore ADR 0012; mockup approved 2026-12-08, made-up customer Kestrel Bay Fertilizers,
+Marrowfield Works). Done: API and front end for site stores (`plantsim serve`). Next: retire the Streamlit
+viewers (PlantSimCore PLAN F3); open single-unit stores as one-unit sites.
+
+## 3. Suggested next work (not started)
 
 | Item | Why | Size |
 |---|---|---|
@@ -53,7 +60,7 @@ changed code is refused.
 | Run an RCA agent on the coupled demo site store (without `key/`) and score it. | Shows which faults are findable, too subtle (biuret, lab-only) or too obvious, and whether the upstream makeup cut is blamed on urea. | Medium |
 | MCP server over `Historian`; REST/streaming if several users need it. | Agent access without Python. | Medium |
 
-## 3. Model backlog
+## 4. Model backlog
 
 - **AmmoniaSim** (`AmmoniaSim/docs/PLAN.md`, Later): more fault types (catalyst ageing, preheater fouling,
   compressor, analyzer faults); front end (reformer, shift, CO2 removal, methanator), which would also make the
@@ -62,7 +69,7 @@ changed code is refused.
   temperature rising along the reactor; two-stage evaporation; HP loop detail (inerts, passivation air, water
   stripping, hydrolysis); granulation/prilling; an exploration notebook like AmmoniaSim's.
 
-## 4. Blocked on the owner
+## 5. Blocked on the owner
 
 - Papers to replace UreaSim's three assumed reactor values: Meessen 2014 or [OJ24] (UreaSim ADR 0009,
   `docs/references.md`).
